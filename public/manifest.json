@@ -1,0 +1,11 @@
+{
+  "name": "דניס • הבית הפיננסי",
+  "short_name": "דניס פיננסי",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040812",
+  "theme_color": "#040812",
+  "icons": [
+    { "src": "/logos/NVDA.svg", "sizes": "512x512", "type": "image/svg+xml" }
+  ]
+}
