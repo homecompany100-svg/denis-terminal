@@ -164,3 +164,10 @@ header{display:flex;justify-content:space-between;align-items:center;flex-wrap:w
   .ext-tbl { font-size: .76rem; }
   .ext-tbl th, .ext-tbl td { padding: 7px 6px; white-space: nowrap; }
 }
+
+.tab-btn.active, .tab-btn:hover, .scan-row.active, .scan-row:hover, .fx-box:hover, .card.sel, .card:hover {
+  border-color: #facc15 !important;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.38) !important;
+}
+.tab-btn.active, .scan-row.active .scan-lbl { color: #facc15 !important; }
+.card.sel .coin-3d, .card:hover .coin-3d, .fx-box:hover .fx-coin { border-color: #facc15 !important; }
