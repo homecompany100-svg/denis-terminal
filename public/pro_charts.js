@@ -25,7 +25,22 @@
       if(!d||!d.pts||d.pts.length<2)return;
       let pts=d.pts.slice(-85).map(p=>({o:p.o||p.c,h:p.h||p.c,l:p.l||p.c,c:p.c}));
       if(s.m==="ha"){const ha=[];pts.forEach((c,i)=>{const hc=(c.o+c.h+c.l+c.c)/4,ho=i===0?(c.o+c.c)/2:(ha[i-1].o+ha[i-1].c)/2;ha.push({o:ho,c:hc,h:Math.max(c.h,ho,hc),l:Math.min(c.l,ho,hc)});});pts=ha;}
-      const p=Number(d.price)||pts.at(-1).c,chg=d.prev?((p/d.prev-1)*100):0,clr=chg>=0?"#30d158":"#ff453a";
+      const p=Number(d.price)||pts.at(-1).c;
+      const startPx = s.r === "1d" ? (d.prev || pts[0].o) : (pts[0].o || pts[0].c);
+      const tfChg = startPx ? ((p / startPx - 1) * 100) : 0;
+      const tfClr = tfChg >= 0 ? "#30d158" : "#ff453a";
+      const tfLabel = s.r === "1d" ? "" : (" [" + s.r.toUpperCase() + "]");
+      const signStr = (tfChg >= 0 ? "+" : "") + tfChg.toFixed(2) + "%";
+      if (id === "ic-svg") {
+        const icT = document.getElementById("ic-title");
+        const icBox = document.getElementById("inline-stock-chart-box");
+        if (icT) icT.innerHTML = sym + " $" + p.toFixed(2) + " <span style=\"color:" + tfClr + ";direction:ltr;unicode-bidi:isolate\">(" + signStr + ")" + tfLabel + "</span>";
+        if (icBox) icBox.style.borderColor = tfClr;
+      } else {
+        const ltT = document.getElementById("lt");
+        if (ltT) ltT.innerHTML = "מחיר חי: <span style=\"color:#ffffff\">" + sym + " $" + p.toFixed(2) + "</span> <span style=\"color:" + tfClr + ";direction:ltr;unicode-bidi:isolate\">(" + signStr + ")" + tfLabel + "</span>";
+      }
+const chg=tfChg,clr=tfClr;
       const all=pts.flatMap(x=>[x.h,x.l]),mn=Math.min(...all),mx=Math.max(...all)||mn+1,toY=v=>186-((v-mn)/(mx-mn))*160,w=635/pts.length;
       const gr=[0,0.5,1].map(r=>{const v=mx-r*(mx-mn),y=26+r*160;return "<line x1=65 y1="+y+" x2=705 y2="+y+" stroke=#131c2e /><text x=60 y="+(y+4)+" fill=#64748b font-size=10 font-family=monospace text-anchor=end>$"+v.toFixed(2)+"</text>";}).join("");
       let body="";
