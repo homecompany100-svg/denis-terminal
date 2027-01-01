@@ -1,85 +1,68 @@
 (function () {
-  const SEC_ETF = {
-    "טכנולוגיה": "XLK", "פיננסים": "XLF", "בריאות": "XLV", "אנרגיה": "XLE",
-    "צריכה מחזורית": "XLY", "צריכה בסיסית": "XLP", "תעשייה": "XLI",
-    "חומרי גלם": "XLB", "תשתיות": "XLU", "נדל": "XLRE", "תקשורת": "XLC"
-  };
-  const chgCache = {};
+  const SEC_LIST = [
+    { k: ["טכנולוגי", "XLK"], sym: "XLK" },
+    { k: ["פיננס", "XLF"], sym: "XLF" },
+    { k: ["בריאות", "XLV"], sym: "XLV" },
+    { k: ["אנרגי", "XLE"], sym: "XLE" },
+    { k: ["צריכה מחזורית", "מחזורית", "XLY"], sym: "XLY" },
+    { k: ["צריכה בסיסית", "בסיסית", "XLP"], sym: "XLP" },
+    { k: ["תעשיי", "XLI"], sym: "XLI" },
+    { k: ["חומרי", "XLB"], sym: "XLB" },
+    { k: ["תשתיות", "XLU"], sym: "XLU" },
+    { k: ["נדל", "XLRE"], sym: "XLRE" },
+    { k: ["תקשורת", "XLC"], sym: "XLC" }
+  ];
+  const rates = {};
 
-  async function refreshSectorRates() {
-    for (const sym of Object.values(SEC_ETF)) {
+  async function fetchSectors() {
+    for (const s of SEC_LIST) {
       try {
-        const d = await (await fetch("/api/live?symbol=" + sym)).json();
+        const d = await (await fetch("/api/live?symbol=" + s.sym)).json();
         if (d && d.price && d.prev) {
-          chgCache[sym] = ((d.price / d.prev) - 1) * 100;
+          rates[s.sym] = ((d.price / d.prev) - 1) * 100;
         }
       } catch {}
     }
-    paintSectors();
+    paint();
   }
 
-  function paintSectors() {
+  function paint() {
     const panel = document.getElementById("v-sec");
     if (!panel) return;
+    const grid = panel.querySelector("div[style*='grid']");
+    if (!grid) return;
 
-    panel.querySelectorAll("button, .sec-btn, .sec-card, tr").forEach(el => {
-      const txt = el.textContent || "";
-      const secKey = Object.keys(SEC_ETF).find(k => txt.includes(k));
-      const sym = secKey ? SEC_ETF[secKey] : null;
-      const hasPct = txt.includes("%");
+    Array.from(grid.children).forEach(tile => {
+      const txt = tile.textContent || "";
+      const found = SEC_LIST.find(s => s.k.some(w => txt.includes(w)));
+      if (!found) return;
 
-      if (!sym && !hasPct) return;
+      const val = rates[found.sym];
+      if (val === undefined) return;
 
-      let isUp = true;
-      let pctText = "";
-      if (sym && chgCache[sym] !== undefined) {
-        isUp = chgCache[sym] >= 0;
-        pctText = (isUp ? "+" : "") + chgCache[sym].toFixed(2) + "%";
-      } else if (hasPct) {
-        isUp = txt.includes("+") || (!txt.includes("-") && !txt.includes("−"));
-      } else {
-        return;
+      const isUp = val >= 0;
+      const col = isUp ? "#30d158" : "#ff453a";
+      const bg = isUp ? "rgba(48, 209, 88, 0.25)" : "rgba(255, 69, 58, 0.28)";
+      const border = isUp ? "#30d158" : "#ff453a";
+
+      tile.style.setProperty("background", bg, "important");
+      tile.style.setProperty("border", "1.5px solid " + border, "important");
+      tile.style.setProperty("color", "#ffffff", "important");
+      tile.style.setProperty("border-radius", "10px", "important");
+
+      let tag = tile.querySelector(".sec-live-tag");
+      if (!tag) {
+        tag = document.createElement("div");
+        tag.className = "sec-live-tag";
+        tag.style.cssText = "font-size:0.74rem;font-weight:900;margin-top:3px;direction:ltr;unicode-bidi:isolate";
+        tile.appendChild(tag);
       }
-
-      const color = isUp ? "#30d158" : "#ff453a";
-      const bg = isUp ? "rgba(48, 209, 88, 0.22)" : "rgba(255, 69, 58, 0.24)";
-      const border = isUp ? "rgba(48, 209, 88, 0.7)" : "rgba(255, 69, 58, 0.7)";
-
-      if (el.tagName !== "TR") {
-        el.style.setProperty("background", bg, "important");
-        el.style.setProperty("border", "1.5px solid " + border, "important");
-        el.style.setProperty("color", "#ffffff", "important");
-      }
-
-      if (sym && pctText) {
-        let pBadge = el.querySelector(".sec-live-pct");
-        if (!pBadge) {
-          pBadge = document.createElement("span");
-          pBadge.className = "sec-live-pct";
-          pBadge.style.cssText = "display:block;font-size:0.74rem;font-weight:900;margin-top:3px;direction:ltr;unicode-bidi:isolate";
-          el.appendChild(pBadge);
-        }
-        pBadge.textContent = (isUp ? "▲ " : "▼ ") + pctText;
-        pBadge.style.color = color;
-      }
-
-      if (!el.dataset.secChartBound) {
-        el.dataset.secChartBound = "1";
-        el.style.cursor = "pointer";
-        el.addEventListener("click", () => {
-          const mSym = sym || (txt.match(/\b[A-Z]{2,5}\b/) || [])[0];
-          if (mSym && typeof live === "function") {
-            if (typeof sw === "function" && !sym) sw("arb");
-            live(mSym);
-            const chart = document.getElementById("csvg");
-            if (chart && !sym) chart.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        });
-      }
+      tag.textContent = (isUp ? "▲ +" : "▼ ") + val.toFixed(2) + "%";
+      tag.style.color = col;
     });
   }
 
-  refreshSectorRates();
-  setInterval(refreshSectorRates, 15000);
-  setInterval(paintSectors, 1500);
+  fetchSectors();
+  setInterval(fetchSectors, 15000);
+  setInterval(paint, 1000);
 })();
