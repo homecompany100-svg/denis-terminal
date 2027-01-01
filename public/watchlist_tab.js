@@ -1,114 +1,136 @@
 (function () {
   const tabs = document.querySelector(".tabs");
-  if (!tabs || document.getElementById("tab-watch")) return;
+  if (!tabs) return;
 
   const KEY = "denis_custom_stocks_v1";
+  const MEM_KEY = "denis_24h_last_quotes";
   const getSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
   const setSaved = list => localStorage.setItem(KEY, JSON.stringify([...new Set(list)]));
+  const loadMem = () => { try { return JSON.parse(localStorage.getItem(MEM_KEY) || "{}"); } catch { return {}; } };
+  const saveMem = obj => localStorage.setItem(MEM_KEY, JSON.stringify(obj));
 
-  const btn = document.createElement("button");
-  btn.id = "tab-watch";
-  btn.className = "tab-btn";
-  btn.textContent = "⭐ רשימת המעקב שלי";
-  tabs.appendChild(btn);
+  let btn = document.getElementById("tab-watch");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.id = "tab-watch";
+    btn.className = "tab-btn";
+    btn.textContent = "⭐ רשימת המעקב שלי";
+    tabs.appendChild(btn);
+  }
 
-  const panel = document.createElement("div");
-  panel.id = "v-watch";
-  panel.className = "panel";
-  panel.style.display = "none";
-  tabs.parentNode.insertBefore(panel, document.getElementById("view-arb"));
+  let panel = document.getElementById("v-watch");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "v-watch";
+    panel.className = "panel";
+    panel.style.display = "none";
+    tabs.parentNode.insertBefore(panel, document.getElementById("view-arb"));
+  }
 
-  const el = (t, s, x) => { const n = document.createElement(t); if (s) n.style.cssText = s; if (x !== undefined) n.textContent = x; return n; };
+  panel.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <h2 style="color:#34d399;margin:0;font-size:1.05rem">⭐ לוח מעקב אישי בזמן אמת <span id="w-mst" style="font-size:.8rem;color:#38bdf8"></span></h2>
+      <button id="w-add-btn" style="background:linear-gradient(135deg,#30d158,#059669);color:#000;border:none;padding:8px 14px;border-radius:10px;font-weight:900;font-size:.82rem;cursor:pointer">🐂 + הוסף מניה</button>
+    </div>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+      <table class="ext-tbl">
+        <thead>
+          <tr>
+            <th>מניה</th>
+            <th>שער ($)</th>
+            <th>שווי (₪)</th>
+            <th>שינוי</th>
+            <th>מסחר מאוחר</th>
+            <th>טרום-מסחר</th>
+            <th>טווח יומי</th>
+            <th>מחזור</th>
+            <th>ווליום/שנ'</th>
+            <th>הסר</th>
+          </tr>
+        </thead>
+        <tbody id="wbody"></tbody>
+      </table>
+    </div>
+  `;
 
-  const hdr = el("div", "display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px");
-  const titleBox = el("div");
-  titleBox.append(
-    el("h2", "color:#ffffff;margin:0;font-size:1.1rem", "⭐ רשימת המעקב האישית שלי"),
-    el("small", "color:#8e8e93", "כל המניות שהוספת דרך השור המוזהב למעלה")
-  );
-  const addMoreBtn = el("button", "background:linear-gradient(135deg,#30d158,#059669);color:#000;border:none;padding:8px 14px;border-radius:11px;font-weight:900;font-size:.82rem;cursor:pointer", "🐂 + הוסף מניה");
-  addMoreBtn.onclick = () => {
+  document.getElementById("w-add-btn").onclick = () => {
     const bull = document.querySelector("header img[src*='good_bull']");
     if (bull && bull.parentElement) bull.parentElement.click();
   };
-  hdr.append(titleBox, addMoreBtn);
-
-  const grid = el("div", "display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px");
-  panel.append(hdr, grid);
 
   window.renderWatchlist = async function () {
+    const tbody = document.getElementById("wbody");
+    const mst = document.getElementById("w-mst");
+    if (!tbody) return;
+
     const list = getSaved();
     if (!list.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:#8e8e93;background:#16181d;border-radius:16px;border:1px dashed #2c2c2e">
-        עדיין לא הוספת מניות לרשימת המעקב.<br>לחץ על <b>השור למעלה</b> או על כפתור <b>+ הוסף מניה</b> כדי להוסיף!
-      </div>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:#8e8e93">
+        עדיין לא הוספת מניות לרשימה. לחץ על <b>🐂 + הוסף מניה</b> למעלה או על <b>השור בכותרת</b> כדי להוסיף!
+      </td></tr>`;
       return;
     }
 
-    let usdIls = 3.38;
+    let fxRate = 3.38;
     try {
-      const fx = document.getElementById("fx-usd");
-      const m = fx && fx.textContent.match(/(\d+\.\d+)/);
-      if (m) usdIls = parseFloat(m[1]);
+      const fxEl = document.getElementById("fx-usd");
+      const mFx = fxEl && fxEl.textContent.match(/(\d+\.\d+)/);
+      if (mFx) fxRate = parseFloat(mFx[1]);
     } catch {}
 
-    // ניקוי הודעת "ריק" אם קיימת
-    if (grid.firstChild && grid.firstChild.style && grid.firstChild.style.gridColumn) grid.textContent = "";
-
-    // הסרת כרטיסיות שנמחקו
-    Array.from(grid.children).forEach(c => {
-      if (c.dataset.wsym && !list.includes(c.dataset.wsym)) c.remove();
-    });
-
-    for (const sym of list) {
-      let card = grid.querySelector(`[data-wsym="${sym}"]`);
-      if (!card) {
-        card = el("div", "background:#16181d;border:1.5px solid #27272a;border-radius:16px;padding:13px;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:8px;transition:all .2s");
-        card.dataset.wsym = sym;
-        card.onclick = () => {
-          if (typeof sw === "function") sw("arb");
-          if (typeof live === "function") live(sym);
-          const chart = document.getElementById("csvg");
-          if (chart) chart.scrollIntoView({ behavior: "smooth", block: "center" });
-        };
-        grid.appendChild(card);
-      }
-
+    const mem = loadMem();
+    const results = await Promise.all(list.map(async s => {
       try {
-        const d = await (await fetch("/api/live?symbol=" + sym + "&t=" + Date.now())).json();
-        const p = Number(d.price) || 0, c = d.prev ? ((p / d.prev - 1) * 100) : 0, up = c >= 0;
-        const col = up ? "#30d158" : "#ff453a";
-        card.style.borderColor = up ? "rgba(48,209,88,0.55)" : "rgba(255,69,58,0.55)";
-        card.style.background = up ? "rgba(48,209,88,0.08)" : "rgba(255,69,58,0.08)";
+        const q = await (await fetch("/api/live?symbol=" + s + "&t=" + Date.now())).json();
+        return q && q.price ? {
+          symbol: s, price: q.price, prev: q.prev, low: q.low, high: q.high,
+          vol: q.vol, post: q.post || q.postMarketPrice, postChg: q.postChg || q.postMarketChangePercent || 0,
+          pre: q.pre || q.preMarketPrice, preChg: q.preChg || q.preMarketChangePercent || 0
+        } : null;
+      } catch { return null; }
+    }));
 
-        card.textContent = "";
-        const del = el("span", "position:absolute;top:8px;left:10px;font-size:12px;color:#8e8e93;cursor:pointer;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06)", "✕");
-        del.title = "הסר מרשימת המעקב";
-        del.onclick = e => {
-          e.stopPropagation();
-          setSaved(getSaved().filter(x => x !== sym));
-          card.remove();
-          if (!getSaved().length) window.renderWatchlist();
-        };
+    const rows = results.filter(Boolean);
+    if (!rows.length) return;
 
-        const top = el("div", "display:flex;align-items:center;gap:8px;padding-left:22px");
-        const badge = el("div", "width:34px;height:34px;border-radius:10px;background:#090d16;border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;font-family:monospace;font-weight:900;font-size:.75rem;color:#ffffff;flex-shrink:0", sym);
-        const info = el("div");
-        info.append(
-          el("b", "font-family:monospace;font-size:1.05rem;color:#ffffff;display:block", sym),
-          el("span", `font-family:monospace;font-size:.8rem;font-weight:900;direction:ltr;unicode-bidi:isolate;color:${col}`, (up ? "▲ +" : "▼ ") + c.toFixed(2) + "%")
-        );
-        top.append(badge, info);
+    if (mst) mst.textContent = "🌐 מסחר 24H פעיל • עודכן " + new Date().toLocaleTimeString("he-IL");
 
-        const pxRow = el("div", "display:flex;justify-content:space-between;align-items:baseline;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)");
-        pxRow.append(
-          el("b", "font-family:monospace;font-size:1.18rem;color:#ffffff;direction:ltr", "$" + p.toFixed(2)),
-          el("span", "font-family:monospace;font-size:.84rem;color:#e2e8f0;direction:ltr", "₪" + (p * usdIls).toFixed(2))
-        );
+    tbody.innerHTML = rows.map(m => {
+      const p = Number(m.price) || 0;
+      const c = m.prev ? ((p / m.prev - 1) * 100) : 0;
+      if (!mem[m.symbol]) mem[m.symbol] = {};
+      if (m.post) { mem[m.symbol].post = Number(m.post); mem[m.symbol].postChg = Number(m.postChg) || 0; }
+      if (m.pre) { mem[m.symbol].pre = Number(m.pre); mem[m.symbol].preChg = Number(m.preChg) || 0; }
 
-        card.append(del, top, pxRow);
-      } catch {}
-    }
+      const postPx = mem[m.symbol].post || p;
+      const postChg = mem[m.symbol].post ? mem[m.symbol].postChg : c;
+      const prePx = mem[m.symbol].pre || p;
+      const preChg = mem[m.symbol].pre ? mem[m.symbol].preChg : c;
+
+      const clr = c >= 0 ? "#30d158" : "#ff453a";
+      const pClr = postChg >= 0 ? "#30d158" : "#ff453a";
+      const prClr = preChg >= 0 ? "#30d158" : "#ff453a";
+
+      return `<tr style="cursor:pointer" onclick="sw('arb');pick('${m.symbol}')">
+        <td><b style="color:#ffffff;font-size:.95rem">${m.symbol}</b></td>
+        <td><b style="color:#ffffff">$${p.toFixed(2)}</b></td>
+        <td style="color:#ffffff;font-weight:800">₪${(p * fxRate).toFixed(2)}</td>
+        <td style="color:${clr};direction:ltr;unicode-bidi:isolate;font-weight:800">${c >= 0 ? "+" : ""}${c.toFixed(2)}%</td>
+        <td style="direction:ltr;unicode-bidi:isolate;color:${pClr};font-weight:800">$${postPx.toFixed(2)} (${postChg >= 0 ? "+" : ""}${postChg.toFixed(2)}%)</td>
+        <td style="direction:ltr;unicode-bidi:isolate;color:${prClr};font-weight:800">$${prePx.toFixed(2)} (${preChg >= 0 ? "+" : ""}${preChg.toFixed(2)}%)</td>
+        <td style="direction:ltr;unicode-bidi:isolate;color:#ffffff">$${(Number(m.low) || 0).toFixed(2)} - $${(Number(m.high) || 0).toFixed(2)}</td>
+        <td style="color:#ffffff">${m.vol ? (m.vol / 1e6).toFixed(2) + "M" : "—"}</td>
+        <td style="color:#38bdf8">${m.vol ? Math.round(m.vol / 23400).toLocaleString() + "/שנ׳" : "—"}</td>
+        <td><button onclick="event.stopPropagation();window.removeWatchSym('${m.symbol}')" style="background:rgba(255,69,58,.18);border:1px solid #ff453a;color:#ff453a;border-radius:6px;padding:2px 7px;cursor:pointer;font-weight:900">✕</button></td>
+      </tr>`;
+    }).join("");
+
+    saveMem(mem);
+  };
+
+  window.removeWatchSym = function (sym) {
+    setSaved(getSaved().filter(x => x !== sym));
+    window.renderWatchlist();
   };
 
   btn.addEventListener("click", () => {
@@ -128,7 +150,6 @@
     }
   });
 
-  // פתיחת לשונית המעקב אוטומטית כשמוסיפים מניה דרך השור
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (k, v) {
     origSetItem(k, v);
@@ -137,5 +158,5 @@
     }
   };
 
-  setInterval(() => { if (panel.style.display === "block") window.renderWatchlist(); }, 8000);
+  setInterval(() => { if (panel.style.display === "block") window.renderWatchlist(); }, 5000);
 })();
