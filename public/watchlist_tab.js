@@ -1,3 +1,14 @@
+
+window.getTickerBadge = function(sym) {
+  const known = ["NVDA","AMD","AVGO","TSM","ASML","MSFT","META","GOOGL","QQQ","SOXX","SMH","AAPL","AMZN","TSLA"];
+  if (known.includes(sym)) {
+    return "<img src=\"/logos/" + sym + ".svg?v=2\" style=\"width:28px;height:28px;border-radius:8px;background:#090d16;padding:3px;object-fit:contain;border:1px solid rgba(255,255,255,.15);flex-shrink:0\">";
+  }
+  const cols = ["#38bdf8","#30d158","#f59e0b","#a855f7","#fb7185","#14b8a6"];
+  const c = cols[sym.charCodeAt(0) % cols.length];
+  return "<span style=\"width:28px;height:28px;border-radius:8px;background:linear-gradient(145deg,#1e293b,#090d16);border:1px solid " + c + ";color:" + c + ";display:inline-flex;align-items:center;justify-content:center;font-family:monospace;font-weight:900;font-size:10px;flex-shrink:0\">" + sym.slice(0,4) + "</span>";
+};
+
 (function () {
   const tabs = document.querySelector(".tabs");
   if (!tabs) return;
@@ -112,7 +123,7 @@
       const prClr = preChg >= 0 ? "#30d158" : "#ff453a";
 
       return `<tr style="cursor:pointer" onclick="sw('arb');pick('${m.symbol}')">
-        <td><b style="color:#ffffff;font-size:.95rem">${m.symbol}</b></td>
+        <td><div style="display:inline-flex;align-items:center;gap:8px">${window.getTickerBadge(m.symbol)}<b style="color:#ffffff;font-size:.95rem;font-family:monospace">${m.symbol}</b></div></td>
         <td><b style="color:#ffffff">$${p.toFixed(2)}</b></td>
         <td style="color:#ffffff;font-weight:800">₪${(p * fxRate).toFixed(2)}</td>
         <td style="color:${clr};direction:ltr;unicode-bidi:isolate;font-weight:800">${c >= 0 ? "+" : ""}${c.toFixed(2)}%</td>
