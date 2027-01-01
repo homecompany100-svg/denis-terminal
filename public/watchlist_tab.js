@@ -11,7 +11,7 @@ window.openStockChart = function(sym) {
   const tArb = document.getElementById("t-arb");
   if (tArb) tArb.classList.add("active");
 
-  if (typeof window.live === "function") window.live(sym);
+  window.act = sym; if (typeof window.live === "function") window.live(sym);
   const c = document.getElementById("csvg");
   if (c) setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
 };
