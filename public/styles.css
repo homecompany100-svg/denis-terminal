@@ -165,12 +165,38 @@ header{display:flex;justify-content:space-between;align-items:center;flex-wrap:w
   .ext-tbl th, .ext-tbl td { padding: 7px 6px; white-space: nowrap; }
 }
 
+* { box-sizing: border-box !important; }
+html, body, .wrap { max-width: 100% !important; overflow-x: hidden !important; }
+
+/* 1. הדגשות זהב יוקרתיות בלחיצה */
+.tab-btn.active, .tab-btn:hover, .card.sel, .card:hover { border-color: #facc15 !important; }
+.tab-btn.active { color: #facc15 !important; }
+
+/* 2. לוגו תלת-ממדי יוקרתי ומאוזן */
 header > div:first-child {
   background: linear-gradient(145deg, #16283d, #060c16) !important;
   border: 1.5px solid rgba(250, 204, 21, 0.65) !important;
   border-radius: 14px !important;
-  padding: 7px 14px !important;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.85), inset 0 1px 2px rgba(255,255,255,0.45) !important;
+  padding: 8px 16px !important;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.85), 0 0 15px rgba(250, 204, 21, 0.22), inset 0 1.5px 3px rgba(255, 255, 255, 0.45) !important;
 }
-.tab-btn.active, .tab-btn:hover, .card.sel, .card:hover { border-color: #facc15 !important; }
-.tab-btn.active { color: #facc15 !important; }
+header > div:first-child b {
+  font-size: 1.2rem !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 10px rgba(250, 204, 21, 0.35) !important;
+}
+
+/* 3. נעילת פריסה נקייה באייפון ללא שבירת מספרים */
+@media (max-width: 768px) {
+  header { flex-direction: column !important; align-items: center !important; text-align: center !important; gap: 8px !important; padding: 10px 8px !important; }
+  .h-center h1 { font-size: 1.05rem !important; }
+  .fx-bar { display: flex !important; flex-direction: column !important; width: 100% !important; gap: 5px !important; }
+  .fx-box {
+    display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important;
+    width: 100% !important; padding: 7px 14px !important; font-size: 0.86rem !important; border-radius: 9px !important;
+  }
+  .fx-box * { white-space: nowrap !important; }
+  .tabs { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 5px !important; width: 100% !important; }
+  .tab-btn { padding: 8px 4px !important; font-size: 0.72rem !important; width: 100% !important; text-align: center !important; }
+  .cards { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
+  #view-ext { overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }
+}
