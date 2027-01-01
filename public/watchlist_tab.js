@@ -12,12 +12,11 @@ window.openStockChart = function(sym) {
   if (tArb) tArb.classList.add("active");
 
   if (typeof window.live === "function") window.live(sym);
-  if (typeof window.pick === "function" && ["NVDA","AMD","AVGO","TSM","ASML","MSFT","META","GOOGL","QQQ","SOXX","SMH"].includes(sym)) {
-    window.pick(sym);
-  }
   const c = document.getElementById("csvg");
   if (c) setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
 };
+
+
 
 
 window.getTickerBadge = function(sym) {

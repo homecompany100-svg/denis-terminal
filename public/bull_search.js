@@ -57,7 +57,7 @@
   modal.appendChild(box);
   document.body.appendChild(modal);
 
-  async function renderCustomCards() {
+  async function renderCustomCards() { return;
     const cardsBox = document.getElementById("cards");
     if (!cardsBox) return;
     const list = getSaved();
