@@ -169,90 +169,21 @@ header{display:flex;justify-content:space-between;align-items:center;flex-wrap:w
 html, body, .wrap { max-width: 100% !important; overflow-x: hidden !important; }
 .tab-btn.active, .tab-btn:hover, .card.sel, .card:hover { border-color: #facc15 !important; }
 .tab-btn.active { color: #facc15 !important; }
-@media (max-width: 768px) {
-  header { flex-direction: column !important; align-items: center !important; text-align: center !important; gap: 6px !important; }
-  .cards { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
-  .fx-bar { justify-content: center !important; flex-wrap: wrap !important; gap: 6px !important; }
-}
 
-@media (max-width: 768px) {
-  .fx-bar { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; width: 100% !important; gap: 5px !important; }
-  .fx-box { padding: 6px 4px !important; font-size: 0.72rem !important; text-align: center !important; white-space: nowrap !important; }
-  #clk { grid-column: span 3 !important; text-align: center !important; font-size: 0.72rem !important; }
-  #view-ext { overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; padding: 8px !important; }
-  .ext-tbl { width: max-content !important; min-width: 100% !important; font-size: 0.76rem !important; }
-  .ext-tbl th, .ext-tbl td { padding: 7px 6px !important; white-space: nowrap !important; }
-  .ext-tbl th:first-child, .ext-tbl td:first-child { position: sticky !important; right: 0 !important; background: #070e18 !important; z-index: 2 !important; }
-}
-
-/* נעילת סרגל מט"ח ולשוניות ללא קפיצות באייפון ובמק */
-.fx-bar, .fx-box, #clk { font-variant-numeric: tabular-nums !important; }
-@media (max-width: 768px) {
-  .fx-bar { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; width: 100% !important; gap: 4px !important; }
-  .fx-box { width: 100% !important; min-width: 0 !important; padding: 6px 2px !important; font-size: 0.7rem !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-  .tabs { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 5px !important; width: 100% !important; }
-  .tab-btn { width: 100% !important; padding: 8px 4px !important; font-size: 0.72rem !important; text-align: center !important; }
-}
-
-/* לוגו תלת-ממדי (3D) יציב שלא מזיז את השורה */
 header > div:first-child {
   background: linear-gradient(145deg, #16283d, #060c16) !important;
-  border: 2px solid rgba(250, 204, 21, 0.65) !important;
-  border-radius: 14px !important;
-  padding: 8px 14px !important;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.85), 0 0 15px rgba(250, 204, 21, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.45) !important;
-}
-header > div:first-child b {
-  font-size: 1.2rem !important;
-  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.9), 0 0 10px rgba(250, 204, 21, 0.4) !important;
+  border: 1.5px solid rgba(250, 204, 21, 0.6) !important;
+  border-radius: 12px !important;
+  padding: 6px 12px !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.8), inset 0 1px 2px rgba(255,255,255,0.4) !important;
 }
 
-/* נעילה מוחלטת של תיבות הדולר והאירו באייפון ללא גלישה */
 @media (max-width: 768px) {
-  .fx-bar {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    gap: 4px !important;
-    padding: 0 2px !important;
-  }
-  .fx-box {
-    min-width: 0 !important;
-    width: 100% !important;
-    padding: 5px 2px !important;
-    font-size: 0.64rem !important;
-    line-height: 1.25 !important;
-    white-space: normal !important;
-    word-break: break-word !important;
-    text-align: center !important;
-  }
-}
-
-/* סידור סרגל מט"ח בשתי קומות נקיות באייפון ללא גלישה */
-@media (max-width: 768px) {
-  .fx-bar {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    gap: 5px !important;
-  }
-  .fx-box {
-    flex: 1 1 30% !important;
-    max-width: 32% !important;
-    min-width: 0 !important;
-    padding: 5px 3px !important;
-    font-size: 0.62rem !important;
-    line-height: 1.2 !important;
-    text-align: center !important;
-    white-space: normal !important;
-  }
-  #clk {
-    flex: 1 1 100% !important;
-    order: -1 !important;
-    text-align: center !important;
-    margin-bottom: 2px !important;
-  }
+  header { flex-direction: column !important; align-items: center !important; gap: 8px !important; padding: 10px 8px !important; }
+  .h-center h1 { font-size: 1.05rem !important; }
+  .fx-bar { display: flex !important; flex-direction: column !important; width: 100% !important; gap: 5px !important; }
+  .fx-box { width: 100% !important; display: flex !important; justify-content: space-between !important; padding: 7px 12px !important; font-size: 0.78rem !important; border-radius: 8px !important; }
+  .tabs { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 5px !important; width: 100% !important; }
+  .tab-btn { padding: 8px 4px !important; font-size: 0.72rem !important; width: 100% !important; }
+  .cards { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
 }
