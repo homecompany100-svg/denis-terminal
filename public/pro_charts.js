@@ -1,5 +1,5 @@
 (function(){
-  const TFS=[{lbl:"1D",r:"1d",i:"5m"},{lbl:"1W",r:"5d",i:"15m"},{lbl:"1M",r:"1mo",i:"1h"},{lbl:"3M",r:"3mo",i:"1d"},{lbl:"1Y",r:"1y",i:"1d"},{lbl:"5Y",r:"5y",i:"1wk"}];
+  const TFS=[{lbl:"1D",r:"1d",i:"5m"},{lbl:"1W",r:"5d",i:"15m"},{lbl:"1M",r:"1mo",i:"1h"},{lbl:"3M",r:"3mo",i:"1d"},{lbl:"1Y",r:"1y",i:"1d"},{lbl:"5Y",r:"5y",i:"1wk"},{lbl:"MAX",r:"max",i:"1mo"}];
   const MODES=[{id:"candles",lbl:"🕯️ נרות"},{id:"area",lbl:"📈 קו"},{id:"bars",lbl:"📊 עמודות"},{id:"ha",lbl:"🔥 Heikin"}];
   const st={csvg:{r:"1d",i:"5m",m:"candles",sma:true},"ic-svg":{r:"1d",i:"5m",m:"candles",sma:true}};
   const bSt=(a,b)=>"background:"+(a?"#2c2c2e":"transparent")+";color:"+(a?"#fff":"#8e8e93")+";border:1px solid "+(a?b:"transparent")+";padding:4px 8px;border-radius:7px;font-family:monospace;font-weight:800;font-size:.73rem;cursor:pointer";
