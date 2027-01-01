@@ -200,3 +200,44 @@ header > div:first-child b {
   .cards { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
   #view-ext { overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }
 }
+
+/* עיצוב יוקרתי ומרווח לשורות השערים והמדדים באייפון */
+@media (max-width: 768px) {
+  .fx-bar {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    width: 100% !important;
+    margin-top: 4px !important;
+  }
+  .fx-box {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    padding: 10px 14px !important;
+    background: linear-gradient(135deg, rgba(16, 28, 46, 0.95), rgba(7, 13, 24, 0.98)) !important;
+    border: 1px solid rgba(250, 204, 21, 0.28) !important;
+    border-right: 3.5px solid #34d399 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    font-size: 0.88rem !important;
+    letter-spacing: 0.2px !important;
+  }
+  .fx-box:nth-child(2) { border-right-color: #38bdf8 !important; }
+  .fx-box:nth-child(3) { border-right-color: #facc15 !important; }
+  .fx-box * { white-space: nowrap !important; }
+
+  #idx-bar {
+    gap: 7px !important;
+    margin: 10px 0 !important;
+  }
+  #idx-bar > div {
+    padding: 9px 6px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(160deg, #101e33, #060b14) !important;
+    border: 1px solid rgba(250, 204, 21, 0.35) !important;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  }
+}
