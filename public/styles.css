@@ -165,25 +165,13 @@ header{display:flex;justify-content:space-between;align-items:center;flex-wrap:w
   .ext-tbl th, .ext-tbl td { padding: 7px 6px; white-space: nowrap; }
 }
 
-* { box-sizing: border-box !important; }
-html, body, .wrap { max-width: 100% !important; overflow-x: hidden !important; }
+/* שמירה על העיצוב המקורי היפה + הלוגו התלת-ממדי + הדגשות זהב */
 .tab-btn.active, .tab-btn:hover, .card.sel, .card:hover { border-color: #facc15 !important; }
 .tab-btn.active { color: #facc15 !important; }
-
 header > div:first-child {
   background: linear-gradient(145deg, #16283d, #060c16) !important;
   border: 1.5px solid rgba(250, 204, 21, 0.6) !important;
-  border-radius: 12px !important;
-  padding: 6px 12px !important;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.8), inset 0 1px 2px rgba(255,255,255,0.4) !important;
-}
-
-@media (max-width: 768px) {
-  header { flex-direction: column !important; align-items: center !important; gap: 8px !important; padding: 10px 8px !important; }
-  .h-center h1 { font-size: 1.05rem !important; }
-  .fx-bar { display: flex !important; flex-direction: column !important; width: 100% !important; gap: 5px !important; }
-  .fx-box { width: 100% !important; display: flex !important; justify-content: space-between !important; padding: 7px 12px !important; font-size: 0.78rem !important; border-radius: 8px !important; }
-  .tabs { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 5px !important; width: 100% !important; }
-  .tab-btn { padding: 8px 4px !important; font-size: 0.72rem !important; width: 100% !important; }
-  .cards { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
+  border-radius: 14px !important;
+  padding: 7px 14px !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.85), inset 0 1px 2px rgba(255,255,255,0.4) !important;
 }
