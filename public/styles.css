@@ -274,3 +274,15 @@ header > div:first-child {
   border: 1px solid rgba(250, 204, 21, 0.4) !important;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75), inset 0 1px 2px rgba(255, 255, 255, 0.35) !important;
 }
+
+/* נעילת סמלים יפים לתמיד, יישור מינוס משמאל, ותיבת שקלים בשורה אחת */
+.c-logo {
+  display: block !important;
+  opacity: 1 !important;
+  width: 34px !important;
+  height: 34px !important;
+  object-fit: contain !important;
+  padding: 4px !important;
+}
+.c-chg, #idx-bar span, .fx-box span, #ieq { direction: ltr !important; unicode-bidi: isolate !important; }
+#ieq { white-space: nowrap !important; font-size: 0.86rem !important; padding: 4px 8px !important; }

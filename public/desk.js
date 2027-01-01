@@ -109,7 +109,7 @@ run = async function() {
     const medal = card.querySelector(".medal");
     if (sym && medal && REAL_ICONS[sym]) {
       medal.style.background = "linear-gradient(145deg,#18243c,#080e1a)";
-      medal.innerHTML = '<img src="' + REAL_ICONS[sym] + '" alt="' + sym + '" style="width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.8))" onerror="this.outerHTML=\'<b style=font-size:.72rem;color:#38bdf8>' + sym + '</b>\'">';
+      medal.innerHTML = '<img src="' + REAL_ICONS[sym] + '" alt="' + sym + '" style="width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.8))" >';
     }
   });
 };
@@ -124,7 +124,7 @@ run = async function() {
     if (sym && medal) {
       medal.className = "coin-3d";
       medal.style.background = "";
-      medal.innerHTML = '<img src="/logos/' + sym + '.svg" alt="' + sym + '" onerror="this.outerHTML=\'<b style=font-size:.78rem;color:#38bdf8;transform:translateZ(12px)>' + sym + '</b>\'">';
+      medal.innerHTML = '<img src="/logos/' + sym + '.svg" alt="' + sym + '" >';
     }
     card.onmousemove = e => {
       const r = card.getBoundingClientRect();
