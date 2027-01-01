@@ -44,7 +44,7 @@ createServer(async (req, res) => {
       const rng = u.searchParams.get("range") || "5d"; const itv = u.searchParams.get("interval") || "5m"; const res0 = await fetchSym(sym, rng, itv);
       const m = res0.meta, q = res0.indicators.quote[0];
       const pts = (res0.timestamp||[]).map((t,i)=>({t:t*1000,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i],v:q.volume?.[i]||0})).filter(x=>typeof x.c==="number");
-      return send(200, JSON.stringify({symbol:sym, price:m.regularMarketPrice, prev:m.chartPreviousClose, high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
+      const basePrev = m.regularMarketPreviousClose || m.chartPreviousClose || m.regularMarketPrice; const chgPct = basePrev ? ((m.regularMarketPrice - basePrev) / basePrev) * 100 : 0; return send(200, JSON.stringify({symbol:sym, price:m.regularMarketPrice, prev:basePrev, changePct:chgPct, high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
     }
     if (u.pathname === "/api/extended") {
       const syms = ["NVDA", ...PAIRS.map(p=>p.symbol)];

@@ -53,7 +53,7 @@
       const rate = typeof ils !== "undefined" && ils > 0 ? ils : 3.65;
       const d = await (await fetch("/api/live?symbol=" + sym + "&range=" + curRng + "&interval=" + curItv)).json();
       const px = Number(d.price || 0), rawPts = (d.pts || []).filter(p => p && typeof p.c === "number" && isFinite(p.c) && p.c > 0);
-      const prev = Number(d.prev || (rawPts[0] && rawPts[0].c) || px), ch = prev ? ((px - prev) / prev) * 100 : 0, up = ch >= 0;
+      const ch = d.changePct !== undefined ? Number(d.changePct) : ((px - Number(d.prev || px)) / Number(d.prev || px)) * 100, up = ch >= 0;
       cStats.textContent = ""; cStats.append(el("b", "color:#fff", "$" + px.toFixed(2)), el("span", "color:" + (up ? "#34d399" : "#fb7185") + ";font-weight:800", (up ? "+" : "") + ch.toFixed(2) + "%"), el("span", "color:#6ee7b7", "₪" + (px * rate).toFixed(2)));
       if (!ensureTV()) return;
       const map = new Map(); rawPts.forEach((p, idx) => { const t = Math.floor((p.t || (Date.now() - (rawPts.length - idx) * 300000)) / 1000); if (t > 0) map.set(t, Number(p.c)); });
