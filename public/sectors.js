@@ -10,14 +10,12 @@
   panel.id = "v-sec"; panel.className = "panel"; panel.style.display = "none";
   tabs.parentNode.insertBefore(panel, document.getElementById("view-arb"));
 
-  let cur = "XLK", curSym = "AAPL", curCo = "Apple", curCap = "$3.45T", curRng = "5d", curItv = "15m";
-  const NS = ["ht","tp","://www.w3.org/2000/svg"].join("");
+  let cur = "XLK", curSym = "AAPL", curCo = "Apple", curCap = "$3.45T", curRng = "5d", curItv = "15m", tv = null, series = null, emaLine = null;
   const el = (t, s, x) => { const n = document.createElement(t); if (s) n.style.cssText = s; if (x !== undefined) n.textContent = x; return n; };
-  const sEl = (t, attrs) => { const n = document.createElementNS(NS, t); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
 
   const head = el("div"); head.className = "p-head";
   const badge = el("span", "color:#facc15;font-weight:800", "XLK • טכנולוגיה");
-  head.append(el("h2", "", "🌐 11 הסקטורים • לחץ על מניה וטווח זמן"), badge);
+  head.append(el("h2", "", "🌐 11 הסקטורים • גרור וגע בגרף למחיר חי"), badge);
 
   const grid = el("div", "display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px;margin-bottom:12px");
   const cBox = el("div", "background:#040811;border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:10px;margin-bottom:12px");
@@ -25,6 +23,7 @@
   const cTitle = el("b", "color:#facc15;font-size:.95rem;font-family:monospace", "AAPL");
   const cStats = el("div", "display:flex;gap:8px;font-family:monospace;font-size:.82rem");
   cTop.append(cTitle, cStats);
+
   const tfBar = el("div", "display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px");
   [{ lbl: "יום", r: "1d", i: "5m" }, { lbl: "שבוע", r: "5d", i: "15m" }, { lbl: "חודש", r: "1mo", i: "1h" }, { lbl: "3 חודשים", r: "3mo", i: "1d" }, { lbl: "שנה", r: "1y", i: "1d" }, { lbl: "5 שנים", r: "5y", i: "1wk" }].forEach(tf => {
     const b = el("button", "background:#0a121e;border:1px solid rgba(255,255,255,.15);color:#cbd5e1;padding:3px 9px;border-radius:6px;font-size:.74rem;font-weight:800;cursor:pointer", tf.lbl);
@@ -33,46 +32,57 @@
     tfBar.appendChild(b);
   });
 
-  const svg = sEl("svg", { viewBox: "0 0 740 205", style: "width:100%;height:205px;background:#03070f;border-radius:8px;border:1px solid #132234;display:block" });
-  cBox.append(cTop, tfBar, svg);
+  const hoverLbl = el("div", "font-family:monospace;font-size:.75rem;color:#94a3b8;margin-bottom:5px;min-height:18px", "הזז אצבע/עכבר על הגרף לבדיקת מחיר מדויק");
+  const chartDiv = el("div", "width:100%;height:260px;border-radius:8px;overflow:hidden;border:1px solid #132234");
+  cBox.append(cTop, tfBar, hoverLbl, chartDiv);
+
   const wrap = el("div", "overflow-x:auto");
   const tbl = el("table", "width:100%;border-collapse:collapse;text-align:right;font-size:.84rem");
-  const tbody = el("tbody"); tbl.appendChild(tbody); wrap.appendChild(tbl); panel.append(head, grid, cBox, wrap);
+  const tbody = el("tbody"); tbl.appendChild(tbody); wrap.appendChild(tbl);
+  panel.append(head, grid, cBox, wrap);
+
+  function initChart() {
+    if (tv || !window.LightweightCharts) return;
+    tv = window.LightweightCharts.createChart(chartDiv, {
+      layout: { background: { color: "#03070f" }, textColor: "#94a3b8" },
+      grid: { vertLines: { color: "#0c1524" }, horzLines: { color: "#0c1524" } },
+      crosshair: { mode: 1 },
+      rightPriceScale: { borderColor: "#1e293b" },
+      timeScale: { borderColor: "#1e293b", timeVisible: true },
+      handleScroll: true, handleScale: true
+    });
+    series = tv.addCandlestickSeries({ upColor: "#10b981", downColor: "#f43f5e", borderVisible: false, wickUpColor: "#34d399", wickDownColor: "#fb7185" });
+    emaLine = tv.addLineSeries({ color: "#facc15", lineWidth: 1.8, priceLineVisible: false });
+    tv.subscribeCrosshairMove(p => {
+      if (!p || !p.seriesData || !p.seriesData.get(series)) return;
+      const bar = p.seriesData.get(series);
+      hoverLbl.textContent = "פתיחה: $" + bar.open.toFixed(2) + " | גבוה: $" + bar.high.toFixed(2) + " | נמוך: $" + bar.low.toFixed(2) + " | סגירה: $" + bar.close.toFixed(2);
+      hoverLbl.style.color = bar.close >= bar.open ? "#34d399" : "#fb7185";
+    });
+    new ResizeObserver(() => tv.applyOptions({ width: chartDiv.clientWidth })).observe(chartDiv);
+  }
 
   async function drawChart(sym, co, cap) {
     curSym = sym; curCo = co; curCap = cap;
     tbody.querySelectorAll("tr").forEach(r => r.style.background = r.dataset.s === sym ? "rgba(250,204,21,.12)" : "");
-    cTitle.textContent = sym + " • " + co + " (" + cap + ")"; cStats.textContent = "טוען..."; svg.textContent = "";
+    cTitle.textContent = sym + " • " + co + " (" + cap + ")"; cStats.textContent = "טוען...";
     try {
       const rate = typeof ils !== "undefined" && ils > 0 ? ils : 3.65;
       const d = await (await fetch("/api/live?symbol=" + sym + "&range=" + curRng + "&interval=" + curItv)).json();
-      const px = Number(d.price || 0), pts = (d.pts || []).filter(p => p && typeof p.c === "number" && p.c > 0).slice(-65);
+      const px = Number(d.price || 0), pts = (d.pts || []).filter(p => p && typeof p.c === "number" && p.c > 0);
       const prev = Number(d.prev || (pts[0] && pts[0].c) || px), ch = prev ? ((px - prev) / prev) * 100 : 0, up = ch >= 0;
       cStats.textContent = "";
       cStats.append(el("b", "color:#fff", "$" + px.toFixed(2)), el("span", "color:" + (up ? "#34d399" : "#fb7185") + ";font-weight:800", (up ? "+" : "") + ch.toFixed(2) + "%"), el("span", "color:#6ee7b7", "₪" + (px * rate).toFixed(2)));
-      if (pts.length < 2) return;
-      const highs = pts.map(p => Number(p.h || p.c)), lows = pts.map(p => Number(p.l || p.c));
-      const rawMax = Math.max(...highs), rawMin = Math.min(...lows), pad = (rawMax - rawMin) * 0.08 || rawMax * 0.01;
-      const top = rawMax + pad, bot = rawMin - pad, W = 670, H = 165, X0 = 12, Y0 = 14, toY = v => Y0 + H - ((v - bot) / (top - bot)) * H;
-      [0, 0.5, 1].forEach(f => {
-        const val = bot + (top - bot) * f, y = toY(val);
-        svg.appendChild(sEl("line", { x1: X0, y1: y, x2: X0 + W, y2: y, stroke: "#111c2e", "stroke-dasharray": "3" }));
-        const lbl = sEl("text", { x: X0 + W + 6, y: y + 3, fill: "#94a3b8", "font-size": "10", "font-family": "monospace" }); lbl.textContent = "$" + val.toFixed(2); svg.appendChild(lbl);
+      initChart();
+      const seen = new Set(), candles = [], emas = []; let ema = null;
+      pts.forEach((p, idx) => {
+        const t = Math.floor((p.t || (Date.now() - (pts.length - idx) * 300000)) / 1000);
+        if (seen.has(t)) return; seen.add(t);
+        const c = Number(p.c), o = Number(p.o || c), h = Math.max(o, c, Number(p.h || c)), l = Math.min(o, c, Number(p.l || c));
+        candles.push({ time: t, open: o, high: h, low: l, close: c });
+        ema = ema === null ? c : c * 0.2 + ema * 0.8; emas.push({ time: t, value: ema });
       });
-      const step = W / pts.length, emaPts = []; let ema = pts[0].c;
-      pts.forEach((p, i) => {
-        const c = Number(p.c), o = Number(p.o || c), h = Math.max(o, c, Number(p.h || c)), l = Math.min(o, c, Number(p.l || c)), cCol = c >= o ? "#10b981" : "#f43f5e", cx = X0 + i * step + step / 2;
-        svg.appendChild(sEl("line", { x1: cx, y1: toY(h), x2: cx, y2: toY(l), stroke: cCol, "stroke-width": "1.3" }));
-        const yTop = toY(Math.max(o, c)), yBot = toY(Math.min(o, c)), bw = Math.max(3, step * 0.62);
-        svg.appendChild(sEl("rect", { x: cx - bw / 2, y: yTop, width: bw, height: Math.max(2.2, yBot - yTop), fill: cCol, rx: "1" }));
-        ema = c * 0.25 + ema * 0.75; emaPts.push(cx.toFixed(1) + "," + toY(ema).toFixed(1));
-      });
-      svg.appendChild(sEl("polyline", { points: emaPts.join(" "), fill: "none", stroke: "#facc15", "stroke-width": "1.8" }));
-      [0, Math.floor(pts.length / 2), pts.length - 1].forEach(idx => {
-        if (!pts[idx] || !pts[idx].t) return;
-        const dt = new Date(pts[idx].t), txt = curRng === "1d" ? dt.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : dt.toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: curRng === "5y" ? "2-digit" : undefined });
-        const tl = sEl("text", { x: X0 + idx * step + step / 2, y: 198, fill: "#64748b", "font-size": "10", "font-family": "monospace", "text-anchor": idx === 0 ? "start" : idx === pts.length - 1 ? "end" : "middle" }); tl.textContent = txt; svg.appendChild(tl);
-      });
+      if (candles.length && series) { series.setData(candles); emaLine.setData(emas); tv.timeScale().fitContent(); }
     } catch {}
   }
 
