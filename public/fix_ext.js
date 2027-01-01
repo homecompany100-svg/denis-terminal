@@ -64,7 +64,7 @@
       const prClr = preChg >= 0 ? "#30d158" : "#ff453a";
 
       return `<tr style="cursor:pointer" onclick="sw('arb');pick('${m.symbol}')">
-        <td><b style="color:#facc15">${m.symbol}</b></td>
+        <td><b style="color:#ffffff;font-size:0.95rem">${m.symbol}</b></td>
         <td><b>$${p.toFixed(2)}</b></td>
         <td style="color:#fff;font-weight:800">₪${(p * fxRate).toFixed(2)}</td>
         <td style="color:${clr};direction:ltr;unicode-bidi:isolate;font-weight:800">${c >= 0 ? "+" : ""}${c.toFixed(2)}%</td>
