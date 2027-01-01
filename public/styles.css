@@ -206,3 +206,30 @@ header img:hover, .brand img:hover, .logo-3d:hover {
   border: 1px solid rgba(250, 204, 21, 0.35) !important;
   box-shadow: 0 5px 12px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.35) !important;
 }
+
+/* שדרוג תיבת הלוגו של דניס לתלת-ממד יוקרתי (3D) */
+header > div:first-child {
+  background: linear-gradient(145deg, #16283d, #060c16) !important;
+  border: 2px solid rgba(250, 204, 21, 0.65) !important;
+  border-radius: 16px !important;
+  padding: 10px 16px !important;
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(250, 204, 21, 0.25),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.8) !important;
+  transform: perspective(500px) rotateY(-10deg) rotateX(5deg);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+header > div:first-child:hover {
+  transform: perspective(500px) rotateY(0deg) rotateX(0deg) scale(1.05);
+  box-shadow:
+    0 16px 32px rgba(0, 0, 0, 0.9),
+    0 0 25px rgba(250, 204, 21, 0.5),
+    inset 0 2px 4px rgba(255, 255, 255, 0.6) !important;
+}
+header > div:first-child b {
+  font-size: 1.25rem !important;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.9), 0 0 12px rgba(250, 204, 21, 0.4) !important;
+}
