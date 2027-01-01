@@ -11,8 +11,8 @@ html, body { background: #000000 !important; color: #ffffff !important; font-fam
 }
 
 /* סרגל לשוניות נקי בשורה אחת */
-.tabs { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px !important; background: #121316 !important; padding: 5px !important; border-radius: 14px !important; -webkit-overflow-scrolling: touch !important; }
-.tab-btn { flex: 0 0 auto !important; background: transparent !important; border: none !important; color: #8e8e93 !important; padding: 8px 13px !important; border-radius: 10px !important; font-size: 0.8rem !important; font-weight: 700 !important; white-space: nowrap !important; }
+.tabs { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 6px !important; background: #121316 !important; padding: 6px !important; border-radius: 14px !important; width: 100% !important; }
+.tab-btn { width: 100% !important; background: #1c1d22 !important; border: 1px solid #2c2c2e !important; color: #cbd5e1 !important; padding: 9px 6px !important; border-radius: 10px !important; font-size: 0.78rem !important; font-weight: 700 !important; text-align: center !important; white-space: normal !important; }
 .tab-btn.active { background: #2c2c2e !important; color: #ffffff !important; }
 
 /* כרטיסיות מניות נקיות עם מינוס מיושר משמאל */
