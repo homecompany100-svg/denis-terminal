@@ -38,7 +38,7 @@
     const w = Math.max(chartDiv.clientWidth || 300, 280);
     if (!tv) {
       tv = window.LightweightCharts.createChart(chartDiv, { width: w, height: 235, layout: { background: { color: "#03070f" }, textColor: "#94a3b8" }, grid: { vertLines: { color: "rgba(255,255,255,.04)" }, horzLines: { color: "rgba(255,255,255,.04)" } }, crosshair: { mode: 1 }, rightPriceScale: { borderColor: "#1e293b", autoScale: true }, timeScale: { borderColor: "#1e293b", timeVisible: true, fixLeftEdge: true, fixRightEdge: true } });
-      area = tv.addAreaSeries({ lineWidth: 2.4, priceLineVisible: true, lastValueVisible: true });
+      area = tv.addAreaSeries({ lineWidth: 3.5, priceLineVisible: true, lastValueVisible: true });
       tv.subscribeCrosshairMove(p => { if (!p || !p.time || !p.seriesData || !p.seriesData.get(area)) return; const val = p.seriesData.get(area).value, rate = typeof ils !== "undefined" && ils > 0 ? ils : 3.65; hoverLbl.textContent = "$" + val.toFixed(2) + " (₪" + (val * rate).toFixed(2) + ")"; hoverLbl.style.color = "#facc15"; });
       new ResizeObserver(() => { if (tv && chartDiv.clientWidth > 50) tv.resize(chartDiv.clientWidth, 235); }).observe(chartDiv);
     } else tv.resize(w, 235);
@@ -58,7 +58,7 @@
       if (!ensureTV()) return;
       const map = new Map(); rawPts.forEach((p, idx) => { const t = Math.floor((p.t || (Date.now() - (rawPts.length - idx) * 300000)) / 1000); if (t > 0) map.set(t, Number(p.c)); });
       const clean = Array.from(map.entries()).sort((a, b) => a[0] - b[0]).map(([time, value]) => ({ time, value }));
-      if (clean.length >= 2 && area) { area.applyOptions({ lineColor: up ? "#34d399" : "#fb7185", topColor: up ? "rgba(52,211,153,0.28)" : "rgba(251,113,133,0.28)", bottomColor: "rgba(3,7,15,0)", priceLineColor: "#facc15" }); area.setData(clean); tv.timeScale().fitContent(); }
+      if (clean.length >= 2 && area) { area.applyOptions({ lineColor: up ? "#34d399" : "#fb7185", topColor: up ? "rgba(52,211,153,0.52)" : "rgba(251,113,133,0.52)", bottomColor: "rgba(3,7,15,0)", priceLineColor: "#facc15" }); area.setData(clean); tv.timeScale().fitContent(); }
     } catch {}
   }
 

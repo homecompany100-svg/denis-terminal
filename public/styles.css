@@ -243,3 +243,19 @@ header > div:first-child b {
   .cards { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
   #v-sec .p-head { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
 }
+
+/* מסגרת ונפח תלת-ממדי לגרפים */
+#v-sec > div:nth-child(3) {
+  background: linear-gradient(160deg, #0c192b 0%, #030710 100%) !important;
+  border: 2px solid rgba(250, 204, 21, 0.55) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 22px 45px rgba(0, 0, 0, 0.9),
+    0 0 28px rgba(250, 204, 21, 0.18),
+    inset 0 2px 4px rgba(255, 255, 255, 0.25),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.85) !important;
+}
+#v-sec .tv-lightweight-charts {
+  border-radius: 12px !important;
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+}
