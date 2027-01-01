@@ -1,4 +1,25 @@
 
+window.openStockChart = function(sym) {
+  if (typeof window.sw === "function") window.sw("arb");
+  ["view-ext", "v-sec", "v-ai", "v-gem", "v-mag7", "v-watch"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+  const arb = document.getElementById("view-arb");
+  if (arb) arb.style.display = "flex";
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  const tArb = document.getElementById("t-arb");
+  if (tArb) tArb.classList.add("active");
+
+  if (typeof window.live === "function") window.live(sym);
+  if (typeof window.pick === "function" && ["NVDA","AMD","AVGO","TSM","ASML","MSFT","META","GOOGL","QQQ","SOXX","SMH"].includes(sym)) {
+    window.pick(sym);
+  }
+  const c = document.getElementById("csvg");
+  if (c) setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+};
+
+
 window.getTickerBadge = function(sym) {
   const known = ["NVDA","AMD","AVGO","TSM","ASML","MSFT","META","GOOGL","QQQ","SOXX","SMH","AAPL","AMZN","TSLA"];
   if (known.includes(sym)) {
@@ -122,7 +143,7 @@ window.getTickerBadge = function(sym) {
       const pClr = postChg >= 0 ? "#30d158" : "#ff453a";
       const prClr = preChg >= 0 ? "#30d158" : "#ff453a";
 
-      return `<tr style="cursor:pointer" onclick="sw('arb');pick('${m.symbol}')">
+      return `<tr style="cursor:pointer" onclick="window.openStockChart('${m.symbol}')">
         <td><div style="display:inline-flex;align-items:center;gap:8px">${window.getTickerBadge(m.symbol)}<b style="color:#ffffff;font-size:.95rem;font-family:monospace">${m.symbol}</b></div></td>
         <td><b style="color:#ffffff">$${p.toFixed(2)}</b></td>
         <td style="color:#ffffff;font-weight:800">₪${(p * fxRate).toFixed(2)}</td>
