@@ -162,3 +162,100 @@
     };
   }
 })();
+
+(function () {
+  const origOpenInline = window.openStockChart;
+  if (typeof origOpenInline !== "function") return;
+
+  let inlineRange = "1d", inlineInterval = "5m";
+
+  window.openStockChart = async function (sym) {
+    await origOpenInline.apply(this, arguments);
+
+    const inlineSvg = document.getElementById("ic-svg");
+    if (!inlineSvg) return;
+
+    let bar = document.getElementById("inline-pro-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "inline-pro-bar";
+      bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;background:#0d131f;padding:6px 10px;border-radius:10px;border:1px solid #1e293b";
+
+      const tfWrap = document.createElement("div");
+      tfWrap.style.cssText = "display:flex;gap:4px;flex-wrap:wrap";
+      [
+        { lbl: "1D", r: "1d", i: "5m" },
+        { lbl: "1W", r: "5d", i: "15m" },
+        { lbl: "1M", r: "1mo", i: "1h" },
+        { lbl: "3M", r: "3mo", i: "1d" },
+        { lbl: "1Y", r: "1y", i: "1d" },
+        { lbl: "5Y", r: "5y", i: "1wk" }
+      ].forEach(t => {
+        const b = document.createElement("button");
+        b.textContent = t.lbl;
+        b.dataset.itf = t.r;
+        b.style.cssText = "background:" + (t.r === inlineRange ? "#2c2c2e" : "transparent") + ";color:" + (t.r === inlineRange ? "#fff" : "#8e8e93") + ";border:1px solid " + (t.r === inlineRange ? "#30d158" : "transparent") + ";padding:3px 8px;border-radius:7px;font-family:monospace;font-weight:800;font-size:.74rem;cursor:pointer";
+        b.onclick = () => {
+          inlineRange = t.r; inlineInterval = t.i;
+          tfWrap.querySelectorAll("button").forEach(x => {
+            const act = x.dataset.itf === inlineRange;
+            x.style.background = act ? "#2c2c2e" : "transparent";
+            x.style.color = act ? "#fff" : "#8e8e93";
+            x.style.borderColor = act ? "#30d158" : "transparent";
+          });
+          refreshInlinePro(window._curSym || sym);
+        };
+        tfWrap.appendChild(b);
+      });
+
+      const tools = document.createElement("div");
+      tools.style.cssText = "display:flex;gap:5px";
+      const mBtn = document.createElement("button");
+      mBtn.textContent = "🕯️/📈 החלף תצוגה";
+      mBtn.style.cssText = "background:#1c1d22;border:1px solid #3f3f46;color:#facc15;padding:3px 9px;border-radius:7px;font-size:.72rem;font-weight:800;cursor:pointer";
+      mBtn.onclick = () => {
+        const mainModeBtn = document.querySelector("#pro-chart-bar button:nth-child(1)");
+        if (mainModeBtn) mainModeBtn.click();
+        refreshInlinePro(window._curSym || sym);
+      };
+      tools.appendChild(mBtn);
+      bar.append(tfWrap, tools);
+      inlineSvg.parentNode.insertBefore(bar, inlineSvg);
+    }
+
+    async function refreshInlinePro(s) {
+      try {
+        const u = `/api/live?symbol=${s}&range=${inlineRange}&interval=${inlineInterval}&t=${Date.now()}`;
+        const d = await (await fetch(u)).json();
+        if (!d || !d.pts || d.pts.length < 2) return;
+        const pts = d.pts.slice(-85);
+        const p = Number(d.price) || pts.at(-1).c;
+        const c = d.prev ? ((p / d.prev - 1) * 100) : 0;
+        const clr = c >= 0 ? "#30d158" : "#ff453a";
+        const all = pts.flatMap(x => [x.h || x.c, x.l || x.c]);
+        const mn = Math.min(...all), mx = Math.max(...all) || mn + 1;
+        const toY = v => 186 - ((v - mn) / (mx - mn)) * 160, w = 635 / pts.length;
+        const grid = [0, 0.5, 1].map(r => {
+          const val = mx - r * (mx - mn), y = 26 + r * 160;
+          return `<line x1="65" y1="${y}" x2="705" y2="${y}" stroke="#131c2e"/><text x="60" y="${y + 4}" fill="#64748b" font-size="10" font-family="monospace" text-anchor="end">$${val.toFixed(2)}</text>`;
+        }).join("");
+        const cs = pts.map((pt, i) => {
+          const x = 68 + i * w + w / 2, o = pt.o || pt.c, cl = pt.c, col = cl >= o ? "#30d158" : "#ff453a";
+          const yT = toY(Math.max(o, cl)), yB = Math.max(yT + 2.5, toY(Math.min(o, cl)));
+          return `<line x1="${x}" y1="${toY(pt.h || cl)}" x2="${x}" y2="${toY(pt.l || cl)}" stroke="${col}"/><rect x="${x - w * 0.35}" y="${yT}" width="${Math.max(2, w * 0.7)}" height="${yB - yT}" rx="1" fill="${col}"/>`;
+        }).join("");
+        const smaPts = pts.map((pt, i) => {
+          const sl = pts.slice(Math.max(0, i - 19), i + 1);
+          const avg = sl.reduce((a, b) => a + b.c, 0) / sl.length;
+          return `${(68 + i * w + w / 2).toFixed(1)},${toY(avg).toFixed(1)}`;
+        }).join(" ");
+        const smaSvg = `<polyline points="${smaPts}" fill="none" stroke="#38bdf8" stroke-width="1.6" opacity="0.85"/>`;
+        const ly = toY(pts.at(-1).c);
+        const ll = `<line x1="65" y1="${ly}" x2="705" y2="${ly}" stroke="${clr}" stroke-dasharray="4"/><rect x="4" y="${ly - 9}" width="58" height="18" rx="4" fill="${clr}"/><text x="33" y="${ly + 4}" fill="#040812" font-size="10.5" font-weight="900" font-family="monospace" text-anchor="middle">$${pts.at(-1).c.toFixed(2)}</text>`;
+        inlineSvg.innerHTML = grid + cs + smaSvg + ll;
+      } catch {}
+    }
+
+    refreshInlinePro(sym);
+  };
+})();
