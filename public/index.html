@@ -15,10 +15,12 @@
 
 
 
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=999">
-<link rel="icon" href="/bull_final.png?v=999">
+
+
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=good">
+<link rel="icon" href="/good_bull.png?v=good">
 </head><body><div class="wrap">
-<header><div><b>🏛️ דניס</b><br><small style="color:#34d399">הבית הפיננסי</small></div><div class="h-center"><h1>דניס • הבית הפיננסי</h1><p>NVDA PRO LIVE TERMINAL</p></div><div class="fx-bar"><div class="fx-box" id="fx-usd">USD/ILS: ...</div><div class="fx-box" id="fx-eur">EUR/ILS: ...</div><div class="fx-box" id="fx-eu">EUR/USD: ...</div><span id="clk" style="color:#34d399;font-family:monospace">● LIVE</span></div></header>
+<header><div style="display:inline-flex;align-items:center;gap:10px"><img src="/good_bull.png?v=good" style="width:44px;height:44px;border-radius:11px;border:1.5px solid #facc15;box-shadow:0 4px 12px rgba(250,204,21,.35);object-fit:cover"><div><b>דניס</b><br><small style="color:#34d399">הבית הפיננסי</small></div></div><div class="h-center"><h1>דניס • הבית הפיננסי</h1><p>NVDA PRO LIVE TERMINAL</p></div><div class="fx-bar"><div class="fx-box" id="fx-usd">USD/ILS: ...</div><div class="fx-box" id="fx-eur">EUR/ILS: ...</div><div class="fx-box" id="fx-eu">EUR/USD: ...</div><span id="clk" style="color:#34d399;font-family:monospace">● LIVE</span></div></header>
 <div class="tabs"><button id="t-arb" class="tab-btn active" onclick="sw('arb')">📊 מסוף ארביטראז' (Z-Score)</button><button id="t-ext" class="tab-btn" onclick="sw('ext')">🌙 שווי מניות ומסחר מאוחר</button></div>
 <div id="view-ext" class="panel" style="display:none"><h2 style="color:#34d399;margin-bottom:10px">לוח מסחר בזמן אמת <span id="mst" style="font-size:.8rem;color:#38bdf8"></span></h2><table class="ext-tbl"><thead><tr><th>מניה</th><th>שער ($)</th><th>שווי (₪)</th><th>שינוי</th><th>מסחר מאוחר</th><th>טרום-מסחר</th><th>טווח יומי</th><th>מחזור</th><th>ווליום/שנ'</th></tr></thead><tbody id="ebody"></tbody></table></div>
 <div id="view-arb" style="display:flex;flex-direction:column;gap:12px"><div class="cards" id="cards"></div><div class="main"><div class="panel"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h2 id="lt" style="color:#34d399">מחיר חי: NVDA</h2><span id="ieq" style="color:#ffffff;font-family:monospace;font-weight:900;font-size:1.1rem;background:rgba(255,255,255,0.08);padding:4px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2)"></span></div><div class="stats" id="lst"></div><svg id="csvg" viewBox="0 0 720 210" style="width:100%;height:215px;background:#040811;border-radius:12px;margin-bottom:12px"></svg>
