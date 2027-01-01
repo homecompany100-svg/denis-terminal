@@ -206,3 +206,25 @@ header > div:first-child b {
   font-size: 1.2rem !important;
   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.9), 0 0 10px rgba(250, 204, 21, 0.4) !important;
 }
+
+/* נעילה מוחלטת של תיבות הדולר והאירו באייפון ללא גלישה */
+@media (max-width: 768px) {
+  .fx-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 4px !important;
+    padding: 0 2px !important;
+  }
+  .fx-box {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 5px 2px !important;
+    font-size: 0.64rem !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    text-align: center !important;
+  }
+}
