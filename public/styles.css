@@ -179,3 +179,30 @@ header{display:flex;justify-content:space-between;align-items:center;flex-wrap:w
   #v-sec table { font-size: 0.75rem !important; }
   #v-sec th, #v-sec td { padding: 6px 4px !important; }
 }
+
+/* שדרוג הלוגו הראשי והסמלים לתלת-ממד יוקרתי (3D) */
+header img, .brand img, .logo-3d {
+  border-radius: 16px !important;
+  background: linear-gradient(145deg, #16283e, #060b14) !important;
+  border: 2px solid rgba(250, 204, 21, 0.55) !important;
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.8),
+    0 0 18px rgba(250, 204, 21, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.75) !important;
+  transform: perspective(600px) rotateY(-8deg) rotateX(4deg);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+header img:hover, .brand img:hover, .logo-3d:hover {
+  transform: perspective(600px) rotateY(0deg) rotateX(0deg) scale(1.06);
+  box-shadow:
+    0 16px 32px rgba(0, 0, 0, 0.9),
+    0 0 24px rgba(250, 204, 21, 0.5),
+    inset 0 2px 5px rgba(255, 255, 255, 0.6) !important;
+}
+#v-sec img {
+  border-radius: 9px !important;
+  background: linear-gradient(145deg, #152438, #070d17) !important;
+  border: 1px solid rgba(250, 204, 21, 0.35) !important;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.35) !important;
+}
