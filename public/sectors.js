@@ -81,6 +81,6 @@
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active")); b.classList.add("active");
     const va = document.getElementById("view-arb"), ve = document.getElementById("view-ext");
-    if (b.id === "tab-sec") { if (va) va.style.display = "none"; if (ve) ve.style.display = "none"; panel.style.display = "block"; openSec(cur); } else panel.style.display = "none";
+    if (b.id === "tab-sec") { if (va) va.style.display = "none"; if (ve) ve.style.display = "none"; panel.style.display = "block"; openSec(cur); } else { panel.style.display = "none"; if (b.id === "t-ext" && ve) ve.style.display = "block"; if (b.id === "t-arb" && va) va.style.display = "flex"; }
   }));
 })();

@@ -184,3 +184,12 @@ html, body, .wrap { max-width: 100% !important; overflow-x: hidden !important; }
   .ext-tbl th, .ext-tbl td { padding: 7px 6px !important; white-space: nowrap !important; }
   .ext-tbl th:first-child, .ext-tbl td:first-child { position: sticky !important; right: 0 !important; background: #070e18 !important; z-index: 2 !important; }
 }
+
+/* נעילת סרגל מט"ח ולשוניות ללא קפיצות באייפון ובמק */
+.fx-bar, .fx-box, #clk { font-variant-numeric: tabular-nums !important; }
+@media (max-width: 768px) {
+  .fx-bar { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; width: 100% !important; gap: 4px !important; }
+  .fx-box { width: 100% !important; min-width: 0 !important; padding: 6px 2px !important; font-size: 0.7rem !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .tabs { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 5px !important; width: 100% !important; }
+  .tab-btn { width: 100% !important; padding: 8px 4px !important; font-size: 0.72rem !important; text-align: center !important; }
+}
