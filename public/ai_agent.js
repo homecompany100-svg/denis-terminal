@@ -2,35 +2,74 @@
   const tabs = document.querySelector(".tabs");
   if (!tabs) return;
 
-  const btn = document.createElement("button");
-  btn.id = "tab-ai"; btn.className = "tab-btn";
-  btn.textContent = "🤖 סוכן מניות AI";
-  tabs.appendChild(btn);
+  let btn = document.getElementById("tab-ai");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.id = "tab-ai"; btn.className = "tab-btn";
+    btn.textContent = "🤖 סוכן מניות AI";
+    tabs.appendChild(btn);
+  }
 
-  const panel = document.createElement("div");
-  panel.id = "v-ai"; panel.className = "panel"; panel.style.display = "none";
-  tabs.parentNode.insertBefore(panel, document.getElementById("view-arb"));
+  let panel = document.getElementById("v-ai");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "v-ai"; panel.className = "panel"; panel.style.display = "none";
+    tabs.parentNode.insertBefore(panel, document.getElementById("view-arb"));
+  }
+  panel.textContent = "";
 
   const el = (t, s, x) => { const n = document.createElement(t); if (s) n.style.cssText = s; if (x !== undefined) n.textContent = x; return n; };
 
   const head = el("div"); head.className = "p-head";
-  head.append(el("h2", "", "🤖 סוכן מניות AI • ניתוח טכני ומגמה בזמן אמת"), el("span", "color:#facc15;font-weight:800", "AI QUANT ANALYST"));
+  head.append(el("h2", "", "🤖 סוכן מניות AI • שאל אותי כל שאלה על השוק"), el("span", "color:#facc15;font-weight:800", "LIVE AI CHAT"));
 
-  // סרגל חיפוש ובחירה מהירה
-  const ctrl = el("div", "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px");
-  const inp = el("input", "background:#070e18;border:1.5px solid rgba(250,204,21,.45);color:#fff;padding:8px 12px;border-radius:10px;font-family:monospace;font-size:.92rem;font-weight:800;width:130px;text-transform:uppercase");
-  inp.placeholder = "סימול (NVDA)"; inp.value = "NVDA";
-  const goBtn = el("button", "background:linear-gradient(135deg,#facc15,#eab308);color:#040811;border:none;padding:8px 16px;border-radius:10px;font-weight:900;cursor:pointer;font-size:.86rem", "נתח מניה ⚡");
-  ctrl.append(inp, goBtn);
+  // חלון הודעות הצ'אט
+  const chatLog = el("div", "background:#040811;border:1.5px solid rgba(250,204,21,.35);border-radius:14px;padding:12px;height:310px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px");
 
-  ["NVDA", "AAPL", "TSLA", "MSFT", "AMZN", "META", "GOOGL", "AMD"].forEach(s => {
-    const chip = el("button", "background:#0b1524;border:1px solid rgba(255,255,255,.15);color:#cbd5e1;padding:6px 10px;border-radius:8px;font-family:monospace;font-size:.78rem;font-weight:800;cursor:pointer", s);
-    chip.onclick = () => { inp.value = s; analyze(s); };
-    ctrl.appendChild(chip);
+  // כפתורי שאלות מהירות
+  const quickBar = el("div", "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px");
+  [
+    "מה המצב של NVDA?",
+    "מי הכי חזקה היום?",
+    "השווה NVDA מול AMD",
+    "מה שער הדולר והאירו?",
+    "איזו מניה במכירת יתר?"
+  ].forEach(q => {
+    const b = el("button", "background:#0b1524;border:1px solid rgba(255,255,255,.15);color:#cbd5e1;padding:5px 10px;border-radius:8px;font-size:.76rem;font-weight:700;cursor:pointer", q);
+    b.onclick = () => { inp.value = q; askAI(); };
+    quickBar.appendChild(b);
   });
 
-  const outBox = el("div", "background:linear-gradient(160deg,#0a1525,#040811);border:1.5px solid rgba(52,211,153,.35);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px");
-  panel.append(head, ctrl, outBox);
+  // שורת הקלדה חופשית
+  const inputRow = el("div", "display:flex;gap:8px");
+  const inp = el("input", "flex:1;background:#070e18;border:1.5px solid rgba(52,211,153,.45);color:#fff;padding:10px 12px;border-radius:10px;font-size:.9rem");
+  inp.placeholder = "כתוב לי כאן... למשל: מה דעתך על טסלה או תבדוק לי AAPL";
+  const sendBtn = el("button", "background:linear-gradient(135deg,#34d399,#10b981);color:#040811;border:none;padding:10px 18px;border-radius:10px;font-weight:900;cursor:pointer;font-size:.88rem", "שלח ➤");
+  inputRow.append(inp, sendBtn);
+
+  panel.append(head, chatLog, quickBar, inputRow);
+
+  function addMsg(text, isUser) {
+    const row = el("div", "display:flex;justify-content:" + (isUser ? "flex-start" : "flex-end"));
+    const bubble = el("div", "max-width:86%;padding:10px 13px;border-radius:12px;font-size:.85rem;line-height:1.55;white-space:pre-line;" + (
+      isUser
+        ? "background:#16263d;color:#fff;border:1px solid rgba(250,204,21,.4)"
+        : "background:#091522;color:#e2e8f0;border:1px solid rgba(52,211,153,.4);border-right:3px solid #34d399"
+    ), text);
+    row.appendChild(bubble);
+    chatLog.appendChild(row);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    return bubble;
+  }
+
+  addMsg("היי דניס! 👋 אני סוכן המניות החי שלך.\nתוכל לכתוב לי כל שאלה בעברית — לבדוק מניה ספציפית (כמו NVDA, טסלה, אפל), להשוות בין מניות, או לבדוק מי מובילה היום בשוק.", false);
+
+  const HEB_MAP = {
+    "אנבידיה": "NVDA", "נווידיה": "NVDA", "אפל": "AAPL", "טסלה": "TSLA",
+    "מיקרוסופט": "MSFT", "אמזון": "AMZN", "מטא": "META", "פייסבוק": "META",
+    "גוגל": "GOOGL", "אלפאבית": "GOOGL", "נטפליקס": "NFLX", "אינטל": "INTC",
+    "ברודקום": "AVGO", "פלנטיר": "PLTR", "קוינבייס": "COIN", "נאסדק": "QQQ", "סאנד פי": "SPY"
+  };
 
   function calcRSI(vals, p = 14) {
     if (vals.length <= p) return 50;
@@ -45,76 +84,80 @@
     return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
   }
 
-  async function analyze(rawSym) {
-    const sym = (rawSym || inp.value || "NVDA").trim().toUpperCase();
-    inp.value = sym;
-    outBox.textContent = "";
-    outBox.appendChild(el("div", "color:#facc15;font-weight:800", "⏳ סוכן ה-AI סורק נתוני מסחר חיים עבור " + sym + "..."));
+  async function fetchStockData(sym) {
+    const d = await (await fetch("/api/live?symbol=" + encodeURIComponent(sym) + "&range=1mo&interval=1h")).json();
+    const px = Number(d.price || 0);
+    const pts = (d.pts || []).filter(p => p && typeof p.c === "number" && p.c > 0);
+    if (!px || pts.length < 3) return null;
+    const closes = pts.map(p => Number(p.c));
+    const prev = Number(d.prev || closes[closes.length - 2] || px);
+    const dayChg = ((px - prev) / prev) * 100;
+    const monthChg = ((px - closes[0]) / closes[0]) * 100;
+    const sma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / Math.min(20, closes.length);
+    const rsi = calcRSI(closes);
+    return { sym, px, dayChg, monthChg, sma20, rsi, hi: Math.max(...closes), lo: Math.min(...closes) };
+  }
+
+  async function askAI() {
+    const q = inp.value.trim();
+    if (!q) return;
+    inp.value = "";
+    addMsg(q, true);
+    const botBubble = addMsg("⏳ בודק נתונים חיים בשוק...", false);
 
     try {
       const rate = typeof ils !== "undefined" && ils > 0 ? ils : 3.65;
-      const d = await (await fetch("/api/live?symbol=" + encodeURIComponent(sym) + "&range=1mo&interval=1h")).json();
-      const px = Number(d.price || 0);
-      const pts = (d.pts || []).filter(p => p && typeof p.c === "number" && p.c > 0);
-      if (!px || pts.length < 5) {
-        outBox.textContent = "";
-        outBox.appendChild(el("div", "color:#fb7185;font-weight:800", "לא נמצאו נתונים עבור הסימול " + sym + ". ודא שהסימול תקין."));
+      const found = new Set();
+      Object.entries(HEB_MAP).forEach(([heb, sym]) => { if (q.includes(heb)) found.add(sym); });
+      const engMatches = q.toUpperCase().match(/\b[A-Z]{2,5}\b/g) || [];
+      engMatches.forEach(w => { if (!["AI", "RSI", "USD", "EUR", "ILS", "VS"].includes(w)) found.add(w); });
+
+      if (q.includes("דולר") || q.includes("אירו") || q.includes("שקל") || q.includes("מטבע")) {
+        const fx = await (await fetch("/api/fx")).json();
+        botBubble.textContent =
+          "💱 שערי מט\"ח חיים כרגע:\n" +
+          "• דולר / שקל (USD/ILS): ₪" + Number(fx.usd.price).toFixed(4) + " (" + (fx.usd.changePct >= 0 ? "+" : "") + Number(fx.usd.changePct).toFixed(2) + "%)\n" +
+          "• אירו / שקל (EUR/ILS): ₪" + Number(fx.eur.price).toFixed(4) + "\n" +
+          "• אירו / דולר (EUR/USD): $" + Number(fx.eu.price).toFixed(4);
         return;
       }
 
-      const closes = pts.map(p => Number(p.c));
-      const prev = Number(d.prev || closes[closes.length - 2] || px);
-      const dayChg = ((px - prev) / prev) * 100;
-      const monthChg = ((px - closes[0]) / closes[0]) * 100;
-      const hi = Math.max(...closes), lo = Math.min(...closes);
-      const rsi = calcRSI(closes);
-      const sma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / Math.min(20, closes.length);
+      if (q.includes("הכי חזקה") || q.includes("מובילה") || q.includes("מכירת יתר") || q.includes("סרוק")) {
+        const list = ["NVDA", "AAPL", "MSFT", "TSLA", "AMZN", "META", "GOOGL", "AMD"];
+        const res = (await Promise.all(list.map(fetchStockData))).filter(Boolean);
+        res.sort((a, b) => b.dayChg - a.dayChg);
+        const top = res[0], lowRsi = [...res].sort((a, b) => a.rsi - b.rsi)[0];
+        botBubble.textContent =
+          "📊 סריקת השוק החיה מתוך המניות המובילות:\n" +
+          "• המניה החזקה ביותר היום: " + top.sym + " עם " + (top.dayChg >= 0 ? "+" : "") + top.dayChg.toFixed(2) + "% (שער $" + top.px.toFixed(2) + " | ₪" + (top.px * rate).toFixed(2) + ").\n" +
+          "• המניה עם ה-RSI הנמוך ביותר (הכי קרובה למכירת יתר): " + lowRsi.sym + " עם RSI " + lowRsi.rsi.toFixed(1) + " (שער $" + lowRsi.px.toFixed(2) + ").\n" +
+          "• דירוג יומי מלא: " + res.map(r => r.sym + " (" + (r.dayChg >= 0 ? "+" : "") + r.dayChg.toFixed(1) + "%)").join(" • ");
+        return;
+      }
 
-      let regime = "מגמה מעורבת / דשדוש", regCol = "#facc15";
-      if (px > sma20 && rsi > 52 && rsi < 72) { regime = "מומנטום חיובי (מגמת עלייה)"; regCol = "#34d399"; }
-      else if (rsi >= 72) { regime = "קניית יתר (Overbought) • זהירות ממימוש"; regCol = "#fb7185"; }
-      else if (rsi <= 30) { regime = "מכירת יתר (Oversold) • אזור תיקון פוטנציאלי"; regCol = "#38bdf8"; }
-      else if (px < sma20 && rsi < 48) { regime = "לחץ מכירות (מתחת לממוצע 20)"; regCol = "#fb7185"; }
+      const syms = found.size ? Array.from(found).slice(0, 3) : ["NVDA"];
+      const datas = (await Promise.all(syms.map(fetchStockData))).filter(Boolean);
+      if (!datas.length) {
+        botBubble.textContent = "לא הצלחתי למצוא סימול מניה מוכר בשאלה. נסה לכתוב שם חברה (כמו אנבידיה, טסלה, אפל) או סימול באנגלית (כמו NVDA).";
+        return;
+      }
 
-      outBox.textContent = "";
-
-      // כותרת מניה
-      const top = el("div", "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #1e293b;padding-bottom:8px");
-      top.append(
-        el("div", "font-size:1.1rem;font-weight:900;color:#fff;font-family:monospace", sym + " • $" + px.toFixed(2) + " (₪" + (px * rate).toFixed(2) + ")"),
-        el("span", "background:rgba(250,204,21,.15);border:1px solid " + regCol + ";color:" + regCol + ";padding:4px 10px;border-radius:8px;font-size:.78rem;font-weight:900", regime)
-      );
-
-      // 4 מדדי עומק
-      const kpis = el("div", "display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px");
-      [
-        ["שינוי יומי", (dayChg >= 0 ? "+" : "") + dayChg.toFixed(2) + "%", dayChg >= 0 ? "#34d399" : "#fb7185"],
-        ["תשואה חודשית", (monthChg >= 0 ? "+" : "") + monthChg.toFixed(2) + "%", monthChg >= 0 ? "#34d399" : "#fb7185"],
-        ["מדד RSI (14)", rsi.toFixed(1), rsi >= 70 ? "#fb7185" : rsi <= 30 ? "#34d399" : "#facc15"],
-        ["ממוצע נע (20)", "$" + sma20.toFixed(2), px >= sma20 ? "#34d399" : "#fb7185"]
-      ].forEach(([lbl, val, col]) => {
-        const card = el("div", "background:#060d18;border:1px solid #1e293b;border-radius:10px;padding:8px;text-align:center");
-        card.append(el("div", "font-size:.72rem;color:#94a3b8;margin-bottom:2px", lbl), el("b", "font-family:monospace;font-size:.95rem;color:" + col, val));
-        kpis.appendChild(card);
-      });
-
-      // סיכום אנליטי בעברית
-      const summary = el("div", "background:#050b14;border-right:3px solid #facc15;padding:10px 12px;border-radius:8px;font-size:.84rem;line-height:1.55;color:#e2e8f0");
-      summary.textContent =
-        "סיכום סוכן AI עבור " + sym + ": המניה נסחרת כעת בשער $" + px.toFixed(2) +
-        (px >= sma20 ? " (מעל ממוצע 20 התקופות העומד על $" + sma20.toFixed(2) + ", מה שמעיד על תמיכה טכנית קצרת טווח)." : " (מתחת לממוצע 20 התקופות העומד על $" + sma20.toFixed(2) + ", מה שמצביע על חולשה יחסית).") +
-        " רמת ההתנגדות החודשית נמדדת סביב $" + hi.toFixed(2) + " ורמת התמיכה סביב $" + lo.toFixed(2) +
-        ". ערך ה-RSI עומד על " + rsi.toFixed(1) + ". הנתונים מיועדים לניתוח מידע בלבד ואינם מהווים ייעוץ השקעות.";
-
-      outBox.append(top, kpis, summary);
+      botBubble.textContent = datas.map(d => {
+        const trend = d.px >= d.sma20 ? "מגמה חיובית (מעל ממוצע 20)" : "לחץ שלילי (מתחת לממוצע 20)";
+        const rsiNote = d.rsi >= 70 ? "קניית יתר — זהירות ממימוש" : d.rsi <= 30 ? "מכירת יתר — פוטנציאל לתיקון" : "אזור מאוזן";
+        return "📌 " + d.sym + " — $" + d.px.toFixed(2) + " (₪" + (d.px * rate).toFixed(2) + ")\n" +
+               "• שינוי יומי: " + (d.dayChg >= 0 ? "+" : "") + d.dayChg.toFixed(2) + "% | חודשי: " + (d.monthChg >= 0 ? "+" : "") + d.monthChg.toFixed(2) + "%\n" +
+               "• מצב טכני: " + trend + " ($" + d.sma20.toFixed(2) + ")\n" +
+               "• מדד RSI(14): " + d.rsi.toFixed(1) + " (" + rsiNote + ")\n" +
+               "• טווח חודשי: תמיכה $" + d.lo.toFixed(2) + " | התנגדות $" + d.hi.toFixed(2);
+      }).join("\n\n") + "\n\n(המידע מבוסס על נתוני מסחר חיים ואינו מהווה ייעוץ השקעות).";
     } catch {
-      outBox.textContent = "";
-      outBox.appendChild(el("div", "color:#fb7185", "שגיאה בטעינת הנתונים, נסה שוב."));
+      botBubble.textContent = "אירעה שגיאה במשיכת הנתונים החיים, נסה לשאול שוב.";
     }
   }
 
-  goBtn.onclick = () => analyze();
-  inp.onkeydown = e => { if (e.key === "Enter") analyze(); };
+  sendBtn.onclick = askAI;
+  inp.onkeydown = e => { if (e.key === "Enter") askAI(); };
 
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active")); b.classList.add("active");
@@ -122,7 +165,6 @@
     if (b.id === "tab-ai") {
       if (va) va.style.display = "none"; if (ve) ve.style.display = "none"; if (vs) vs.style.display = "none";
       panel.style.display = "block";
-      analyze(inp.value);
     } else {
       panel.style.display = "none";
     }
