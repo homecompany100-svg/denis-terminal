@@ -22,6 +22,12 @@
       box.style.setProperty("border-radius", "16px", "important");
       box.style.cursor = "pointer";
       box.style.transition = "all 0.25s ease";
+   box.style.setProperty("color", "#ffffff", "important");
+   box.querySelectorAll("small, b, span, div").forEach(el => {
+     if (!el.classList.contains("idx-3d-emblem") && !el.textContent.includes("%")) {
+       el.style.setProperty("color", "#ffffff", "important");
+     }
+   });
 
       // הסרת החץ הישן אם קיים
       const oldArrow = box.querySelector(".idx-dyn-icon");
