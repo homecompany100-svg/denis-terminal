@@ -19,7 +19,7 @@
   tabs.appendChild(btn);
 
   const panel = document.createElement("div");
-  panel.id = "v-mag7";
+  panel.id = "v-mag7", "v-watch";
   panel.className = "panel";
   panel.style.display = "none";
   tabs.parentNode.insertBefore(panel, document.getElementById("view-arb"));
