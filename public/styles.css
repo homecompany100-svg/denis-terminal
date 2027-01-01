@@ -171,3 +171,11 @@ header{display:flex;justify-content:space-between;align-items:center;flex-wrap:w
 }
 .tab-btn.active, .scan-row.active .scan-lbl { color: #facc15 !important; }
 .card.sel .coin-3d, .card:hover .coin-3d, .fx-box:hover .fx-coin { border-color: #facc15 !important; }
+
+@media (max-width: 768px) {
+  .tabs { flex-wrap: wrap !important; gap: 6px !important; }
+  .tab-btn { font-size: 0.78rem !important; padding: 8px 10px !important; flex: 1 1 45% !important; }
+  #v-sec .card { padding: 8px 4px !important; }
+  #v-sec table { font-size: 0.75rem !important; }
+  #v-sec th, #v-sec td { padding: 6px 4px !important; }
+}
