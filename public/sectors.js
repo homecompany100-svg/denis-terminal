@@ -10,7 +10,7 @@
   panel.id = "v-sec"; panel.className = "panel"; panel.style.display = "none";
   tabs.parentNode.insertBefore(panel, document.getElementById("view-arb"));
 
-  let cur = "XLK", curSym = "AAPL", curCo = "Apple", curCap = "$3.45T", curRng = "5d", curItv = "15m", tv = null, series = null, emaLine = null;
+  let cur = "XLK", curSym = "AAPL", curCo = "Apple", curCap = "$3.45T", curRng = "5d", curItv = "15m", tv = null, area = null;
   const el = (t, s, x) => { const n = document.createElement(t); if (s) n.style.cssText = s; if (x !== undefined) n.textContent = x; return n; };
 
   const head = el("div"); head.className = "p-head";
@@ -18,22 +18,22 @@
   head.append(el("h2", "", "🌐 11 הסקטורים • גרור וגע בגרף למחיר חי"), badge);
 
   const grid = el("div", "display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px;margin-bottom:12px");
-  const cBox = el("div", "background:#040811;border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:10px;margin-bottom:12px");
+  const cBox = el("div", "background:linear-gradient(180deg,#081220,#040811);border:1.5px solid rgba(250,204,21,.45);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 10px 28px rgba(0,0,0,.65)");
   const cTop = el("div", "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px");
-  const cTitle = el("b", "color:#facc15;font-size:.95rem;font-family:monospace", "AAPL");
-  const cStats = el("div", "display:flex;gap:8px;font-family:monospace;font-size:.82rem");
+  const cTitle = el("b", "color:#facc15;font-size:1rem;font-family:monospace", "AAPL");
+  const cStats = el("div", "display:flex;gap:8px;font-family:monospace;font-size:.85rem");
   cTop.append(cTitle, cStats);
 
   const tfBar = el("div", "display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px");
   [{ lbl: "יום", r: "1d", i: "5m" }, { lbl: "שבוע", r: "5d", i: "15m" }, { lbl: "חודש", r: "1mo", i: "1h" }, { lbl: "3 חודשים", r: "3mo", i: "1d" }, { lbl: "שנה", r: "1y", i: "1d" }, { lbl: "5 שנים", r: "5y", i: "1wk" }].forEach(tf => {
-    const b = el("button", "background:#0a121e;border:1px solid rgba(255,255,255,.15);color:#cbd5e1;padding:3px 9px;border-radius:6px;font-size:.74rem;font-weight:800;cursor:pointer", tf.lbl);
+    const b = el("button", "background:#0a121e;border:1px solid rgba(255,255,255,.15);color:#cbd5e1;padding:4px 10px;border-radius:7px;font-size:.75rem;font-weight:800;cursor:pointer", tf.lbl);
     if (tf.r === curRng) { b.style.borderColor = "#facc15"; b.style.color = "#facc15"; }
     b.onclick = () => { curRng = tf.r; curItv = tf.i; tfBar.querySelectorAll("button").forEach(x => { x.style.borderColor = "rgba(255,255,255,.15)"; x.style.color = "#cbd5e1"; }); b.style.borderColor = "#facc15"; b.style.color = "#facc15"; drawChart(curSym, curCo, curCap); };
     tfBar.appendChild(b);
   });
 
-  const hoverLbl = el("div", "font-family:monospace;font-size:.75rem;color:#94a3b8;margin-bottom:5px;min-height:18px", "הזז אצבע/עכבר על הגרף לבדיקת מחיר מדויק");
-  const chartDiv = el("div", "width:100%;height:260px;border-radius:8px;overflow:hidden;border:1px solid #132234");
+  const hoverLbl = el("div", "font-family:monospace;font-size:.78rem;color:#94a3b8;margin-bottom:6px;min-height:18px", "הזז אצבע או עכבר על הגרף לבדיקת מחיר מדויק");
+  const chartDiv = el("div", "width:100%;height:250px;border-radius:10px;overflow:hidden;border:1px solid #132234");
   cBox.append(cTop, tfBar, hoverLbl, chartDiv);
 
   const wrap = el("div", "overflow-x:auto");
@@ -45,19 +45,20 @@
     if (tv || !window.LightweightCharts) return;
     tv = window.LightweightCharts.createChart(chartDiv, {
       layout: { background: { color: "#03070f" }, textColor: "#94a3b8" },
-      grid: { vertLines: { color: "#0c1524" }, horzLines: { color: "#0c1524" } },
-      crosshair: { mode: 1 },
+      grid: { vertLines: { color: "rgba(255,255,255,.04)" }, horzLines: { color: "rgba(255,255,255,.04)" } },
+      crosshair: { mode: 1, vertLine: { color: "#facc15", width: 1, style: 2 }, horzLine: { color: "#facc15", width: 1, style: 2 } },
       rightPriceScale: { borderColor: "#1e293b" },
       timeScale: { borderColor: "#1e293b", timeVisible: true },
       handleScroll: true, handleScale: true
     });
-    series = tv.addCandlestickSeries({ upColor: "#10b981", downColor: "#f43f5e", borderVisible: false, wickUpColor: "#34d399", wickDownColor: "#fb7185" });
-    emaLine = tv.addLineSeries({ color: "#facc15", lineWidth: 1.8, priceLineVisible: false });
+    area = tv.addAreaSeries({ lineWidth: 2.5, priceLineVisible: true, lastValueVisible: true });
     tv.subscribeCrosshairMove(p => {
-      if (!p || !p.seriesData || !p.seriesData.get(series)) return;
-      const bar = p.seriesData.get(series);
-      hoverLbl.textContent = "פתיחה: $" + bar.open.toFixed(2) + " | גבוה: $" + bar.high.toFixed(2) + " | נמוך: $" + bar.low.toFixed(2) + " | סגירה: $" + bar.close.toFixed(2);
-      hoverLbl.style.color = bar.close >= bar.open ? "#34d399" : "#fb7185";
+      if (!p || !p.seriesData || !p.seriesData.get(area)) return;
+      const val = p.seriesData.get(area).value;
+      const rate = typeof ils !== "undefined" && ils > 0 ? ils : 3.65;
+      const dt = new Date(p.time * 1000).toLocaleString("he-IL", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+      hoverLbl.textContent = "מחיר בנקודה: $" + val.toFixed(2) + " (₪" + (val * rate).toFixed(2) + ") • " + dt;
+      hoverLbl.style.color = "#facc15";
     });
     new ResizeObserver(() => tv.applyOptions({ width: chartDiv.clientWidth })).observe(chartDiv);
   }
@@ -74,15 +75,21 @@
       cStats.textContent = "";
       cStats.append(el("b", "color:#fff", "$" + px.toFixed(2)), el("span", "color:" + (up ? "#34d399" : "#fb7185") + ";font-weight:800", (up ? "+" : "") + ch.toFixed(2) + "%"), el("span", "color:#6ee7b7", "₪" + (px * rate).toFixed(2)));
       initChart();
-      const seen = new Set(), candles = [], emas = []; let ema = null;
+      const seen = new Set(), lineData = [];
       pts.forEach((p, idx) => {
         const t = Math.floor((p.t || (Date.now() - (pts.length - idx) * 300000)) / 1000);
         if (seen.has(t)) return; seen.add(t);
-        const c = Number(p.c), o = Number(p.o || c), h = Math.max(o, c, Number(p.h || c)), l = Math.min(o, c, Number(p.l || c));
-        candles.push({ time: t, open: o, high: h, low: l, close: c });
-        ema = ema === null ? c : c * 0.2 + ema * 0.8; emas.push({ time: t, value: ema });
+        lineData.push({ time: t, value: Number(p.c) });
       });
-      if (candles.length && series) { series.setData(candles); emaLine.setData(emas); tv.timeScale().fitContent(); }
+      if (lineData.length && area) {
+        area.applyOptions({
+          lineColor: up ? "#10b981" : "#f43f5e",
+          topColor: up ? "rgba(16, 185, 129, 0.35)" : "rgba(244, 63, 94, 0.35)",
+          bottomColor: "rgba(3, 7, 15, 0.0)"
+        });
+        area.setData(lineData);
+        tv.timeScale().fitContent();
+      }
     } catch {}
   }
 
