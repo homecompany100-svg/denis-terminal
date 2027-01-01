@@ -83,10 +83,13 @@
       });
       if (lineData.length && area) {
         area.applyOptions({
-          lineColor: up ? "#10b981" : "#f43f5e",
-          topColor: up ? "rgba(16, 185, 129, 0.35)" : "rgba(244, 63, 94, 0.35)",
-          bottomColor: "rgba(3, 7, 15, 0.0)"
-        });
+    lineColor: up ? "#34d399" : "#fb7185",
+    topColor: up ? "rgba(52, 211, 153, 0.28)" : "rgba(251, 113, 133, 0.28)",
+    bottomColor: "rgba(3, 7, 15, 0.0)",
+    priceLineColor: "#facc15",
+    crosshairMarkerRadius: 5,
+    crosshairMarkerBackgroundColor: "#facc15"
+  });
         area.setData(lineData);
         tv.timeScale().fitContent();
       }
