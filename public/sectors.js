@@ -79,8 +79,16 @@
   }
 
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active")); b.classList.add("active");
-    const va = document.getElementById("view-arb"), ve = document.getElementById("view-ext");
-    if (b.id === "tab-sec") { if (va) va.style.display = "none"; if (ve) ve.style.display = "none"; panel.style.display = "block"; openSec(cur); } else { panel.style.display = "none"; if (b.id === "t-ext" && ve) ve.style.display = "block"; if (b.id === "t-arb" && va) va.style.display = "flex"; }
-  }));
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      ["view-arb", "view-ext", "v-sec", "v-ai", "v-gem"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+      if (b.id === "t-arb") document.getElementById("view-arb").style.display = "flex";
+      if (b.id === "t-ext") document.getElementById("view-ext").style.display = "block";
+      if (b.id === "tab-sec") { document.getElementById("v-sec").style.display = "block"; if (typeof openSec === "function") openSec(cur); }
+      if (b.id === "tab-ai") document.getElementById("v-ai").style.display = "block";
+      if (b.id === "tab-gem") document.getElementById("v-gem").style.display = "block";
+    }));
 })();
