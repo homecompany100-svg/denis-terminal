@@ -65,9 +65,14 @@
         card.style.background = up ? "rgba(48,209,88,0.08)" : "rgba(255,69,58,0.08)";
 
         card.textContent = "";
-        const top = el("div", "display:flex;justify-content:space-between;align-items:center");
+        const logoImg = document.createElement("img");
+   logoImg.src = "/logos/" + s.sym + ".svg?v=2";
+   logoImg.style.cssText = "width:36px;height:36px;border-radius:10px;background:#090d16;padding:5px;object-fit:contain;border:1px solid rgba(255,255,255,.12);flex-shrink:0";
+   const symWrap = el("div", "display:flex;align-items:center;gap:8px");
+   symWrap.append(logoImg, el("b", "font-family:monospace;font-size:1.05rem;color:#fff", s.sym));
+   const top = el("div", "display:flex;justify-content:space-between;align-items:center");
         top.append(
-          el("b", "font-family:monospace;font-size:1.05rem;color:#fff", s.sym),
+          symWrap,
           el("span", `font-family:monospace;font-size:.82rem;font-weight:900;direction:ltr;unicode-bidi:isolate;color:${col}`, (up ? "▲ +" : "▼ ") + c.toFixed(2) + "%")
         );
 
