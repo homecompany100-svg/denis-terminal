@@ -1,9 +1,12 @@
 (function () {
+  let firstLoad = true;
   window.ext = async function () {
     const tbody = document.getElementById("ebody");
     const mst = document.getElementById("mst");
     if (!tbody) return;
-    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:18px;color:#38bdf8;font-weight:800">⏳ טוען נתוני שוק בזמן אמת...</td></tr>';
+    if (firstLoad && !tbody.children.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:16px;color:#38bdf8;font-weight:800">⏳ טוען נתוני שוק בזמן אמת...</td></tr>';
+    }
 
     let fxRate = 3.38;
     try {
@@ -14,18 +17,18 @@
 
     let list = [];
     try {
-      const raw = await (await fetch("/api/extended")).json();
+      const raw = await (await fetch("/api/extended?t=" + Date.now())).json();
       list = Array.isArray(raw) ? raw : (raw.items || raw.stocks || raw.data || []);
     } catch {}
 
     if (!list.length) {
       try {
-        const b = await (await fetch("/api/board")).json();
+        const b = await (await fetch("/api/board?t=" + Date.now())).json();
         const custom = JSON.parse(localStorage.getItem("denis_custom_stocks_v1") || "[]");
         const syms = [...new Set(["NVDA", ...(b.pairs || []).map(x => x.symbol), ...custom])];
         const results = await Promise.all(syms.map(async s => {
           try {
-            const q = await (await fetch("/api/live?symbol=" + s)).json();
+            const q = await (await fetch("/api/live?symbol=" + s + "&t=" + Date.now())).json();
             return q && q.price ? {
               symbol: s, price: q.price, prev: q.prev, low: q.low, high: q.high,
               vol: q.vol, post: q.post, postChg: q.postChg, pre: q.pre, preChg: q.preChg, state: q.state
@@ -36,13 +39,15 @@
       } catch {}
     }
 
-    if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:18px;color:#fb7185">לא התקבלו נתונים מהשרת כרגע — רענן בעוד רגע</td></tr>';
-      return;
-    }
+    if (!list.length) return;
+    firstLoad = false;
 
     const sm = { REGULAR: "🟢 מסחר רגיל פעיל", POST: "🌙 מסחר מאוחר", PRE: "🌅 טרום-מסחר", CLOSED: "🔴 שוק סגור" };
-    if (mst && list[0] && list[0].state) mst.textContent = sm[list[0].state] || list[0].state;
+    const nowStr = new Date().toLocaleTimeString("he-IL");
+    if (mst) {
+      const stTxt = (list[0] && list[0].state) ? (sm[list[0].state] || list[0].state) : "● שידור חי";
+      mst.textContent = stTxt + " • עודכן " + nowStr;
+    }
 
     tbody.innerHTML = list.map(m => {
       const p = Number(m.price) || 0;
@@ -64,7 +69,6 @@
     }).join("");
   };
 
-  // עקיפת sw המקורית כך שתמיד תציג את view-ext ותטען נתונים
   const origSw = window.sw;
   window.sw = function (t) {
     if (typeof origSw === "function") origSw(t);
@@ -81,4 +85,10 @@
       window.ext();
     }
   };
+
+  // רענון אוטומטי חלק כל 5 שניות כשהטבלה פתוחה (עוקף Cache עם t=Date.now())
+  setInterval(() => {
+    const vExt = document.getElementById("view-ext");
+    if (vExt && vExt.style.display === "block") window.ext();
+  }, 5000);
 })();
