@@ -191,3 +191,5 @@ window.getTickerBadge = function(sym) {
 
   setInterval(() => { if (panel.style.display === "block") window.renderWatchlist(); }, 5000);
 })();
+
+setTimeout(() => { const b = document.getElementById("tab-watch"); if (b) b.click(); }, 150);
