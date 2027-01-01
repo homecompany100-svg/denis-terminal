@@ -38,3 +38,6 @@ html, body { background: #000000 !important; color: #ffffff !important; font-fam
 .ext-tbl tbody td { padding: 10px !important; border-top: 1px solid #23252b !important; border-bottom: 1px solid #23252b !important; }
 .ext-tbl tbody td:first-child { border-right: 1px solid #23252b !important; border-radius: 0 12px 12px 0 !important; }
 .ext-tbl tbody td:last-child { border-left: 1px solid #23252b !important; border-radius: 12px 0 0 12px !important; }
+
+#cards { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) !important; gap: 7px !important; width: 100% !important; }
+#cards .card { min-width: 0 !important; width: 100% !important; margin: 0 !important; }
