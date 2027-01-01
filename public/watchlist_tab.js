@@ -46,7 +46,7 @@ window.getTickerBadge = function(sym) {
     btn.id = "tab-watch";
     btn.className = "tab-btn";
     btn.textContent = "⭐ רשימת המעקב שלי";
-    tabs.appendChild(btn);
+    tabs.insertBefore(btn, tabs.firstChild);
   }
 
   let panel = document.getElementById("v-watch");
