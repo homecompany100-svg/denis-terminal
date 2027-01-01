@@ -6,7 +6,7 @@
   if (!btn) {
     btn = document.createElement("button");
     btn.id = "tab-ai"; btn.className = "tab-btn";
-    btn.textContent = "🤖 סוכן מניות AI";
+    btn.textContent = "🦁 אריה אלפא AI";
     tabs.appendChild(btn);
   }
 
@@ -21,7 +21,7 @@
   const el = (t, s, x) => { const n = document.createElement(t); if (s) n.style.cssText = s; if (x !== undefined) n.textContent = x; return n; };
 
   const head = el("div"); head.className = "p-head";
-  head.append(el("h2", "", "🤖 סוכן מניות AI • שאל אותי כל שאלה על השוק"), el("span", "color:#facc15;font-weight:800", "LIVE AI CHAT"));
+  head.append(el("h2", "", "🦁 אריה אלפא AI • שאל אותי כל שאלה על השוק"), el("span", "color:#facc15;font-weight:800", "LIVE AI CHAT"));
 
   // חלון הודעות הצ'אט
   const chatLog = el("div", "background:#040811;border:1.5px solid rgba(250,204,21,.35);border-radius:14px;padding:12px;height:310px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px");
