@@ -36,10 +36,7 @@
   panel.append(hdr, grid);
 
   async function renderMag7() {
-    let usdIls = 3.38;
-    try {
-      const rate = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
-    } catch {}
+    let usdIls = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
 
     for (const s of MAG7) {
       let card = grid.querySelector(`[data-m7="${s.sym}"]`);
