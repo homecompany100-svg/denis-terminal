@@ -33,11 +33,29 @@ createServer(async (req, res) => {
       const pairs = PAIRS.map(p => { const h = rolling(align(cache.data.NVDA, cache.data[p.symbol]), 60).slice(-90); const l = h.at(-1); return {...p, ...q(cache.data[p.symbol]), z:l.z, gapPct:l.gapPct, beta:l.beta, history:h}; });
       return send(200, JSON.stringify({nvda:q(cache.data.NVDA), pairs}));
     }
-    if (u.pathname === "/api/fx") {
-      const [uM, eM] = await Promise.all([fetchSym("ILS=X","5d","1d"), fetchSym("EURUSD=X","5d","1d")]);
-      const usd = {price:uM.meta.regularMarketPrice, changePct:(uM.meta.regularMarketPrice/uM.meta.chartPreviousClose-1)*100};
-      const eu = {price:eM.meta.regularMarketPrice, changePct:(eM.meta.regularMarketPrice/eM.meta.chartPreviousClose-1)*100};
-      return send(200, JSON.stringify({usd, eur:{price:usd.price*eu.price, changePct:usd.changePct+eu.changePct}, eu}));
+        if (u.pathname === "/api/fx") {
+      try {
+        const [uM, eM] = await Promise.all([fetchSym("ILS=X","5d","1d"), fetchSym("EURUSD=X","5d","1d")]);
+        let usdP = uM.meta.regularMarketPrice, usdC = (usdP / uM.meta.chartPreviousClose - 1) * 100;
+        let euP = eM.meta.regularMarketPrice, euC = (euP / eM.meta.chartPreviousClose - 1) * 100;
+        // חיבור למקור 24/7 רציף לסופי שבוע ולילות
+        try {
+          const cg = await (await fetch("https://coingecko.com")).json();
+          if (cg && cg.tether && cg.tether.ils) {
+            usdP = cg.tether.ils;
+            usdC = cg.tether.ils_24h_change || usdC;
+          }
+          if (cg && cg["stasis-eurs"] && cg["stasis-eurs"].usd) {
+            euP = cg["stasis-eurs"].usd;
+            euC = cg["stasis-eurs"].usd_24h_change || euC;
+          }
+        } catch {}
+        return send(200, JSON.stringify({
+          usd: { price: usdP, changePct: usdC },
+          eur: { price: usdP * euP, changePct: usdC + euC },
+          eu: { price: euP, changePct: euC }
+        }));
+      } catch (e) { return send(500, JSON.stringify({ error: e.message })); }
     }
     if (u.pathname === "/api/live") {
       const sym = (u.searchParams.get("symbol")||"NVDA").toUpperCase();
