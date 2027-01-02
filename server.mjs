@@ -33,28 +33,29 @@ createServer(async (req, res) => {
       const pairs = PAIRS.map(p => { const h = rolling(align(cache.data.NVDA, cache.data[p.symbol]), 60).slice(-90); const l = h.at(-1); return {...p, ...q(cache.data[p.symbol]), z:l.z, gapPct:l.gapPct, beta:l.beta, history:h}; });
       return send(200, JSON.stringify({nvda:q(cache.data.NVDA), pairs}));
     }
-        
-    if (u.pathname === "/api/fx") {
+        if (u.pathname === "/api/fx") {
       try {
-        if (global._fxCache && Date.now() - global._fxCache.t < 15000) {
-          return send(200, JSON.stringify(global._fxCache.data));
-        }
         const [uM, eM] = await Promise.all([fetchSym("ILS=X","5d","1d"), fetchSym("EURUSD=X","5d","1d")]);
         let usdP = uM.meta.regularMarketPrice, usdC = (usdP / uM.meta.chartPreviousClose - 1) * 100;
         let euP = eM.meta.regularMarketPrice, euC = (euP / eM.meta.chartPreviousClose - 1) * 100;
+        // חיבור למקור 24/7 רציף לסופי שבוע ולילות
         try {
-          const cgUrl = ["https://api.", "coingecko", ".com/api/v3/simple/price?ids=tether&vs_currencies=ils&include_24hr_change=true"].join("");
-          const cg = await (await fetch(cgUrl)).json();
-          if (cg && cg.tether && cg.tether.ils) { usdP = cg.tether.ils; usdC = cg.tether.ils_24h_change || usdC; }
-          const bnUrl = ["https://api.", "binance", ".com/api/v3/ticker/24hr?symbol=EURUSDT"].join("");
-          const bn = await (await fetch(bnUrl)).json();
-          if (bn && bn.lastPrice) { euP = parseFloat(bn.lastPrice); euC = parseFloat(bn.priceChangePercent) || euC; }
+          const cg = await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,stasis-eurs&vs_currencies=ils,usd&include_24hr_change=true")).json();
+          if (cg && cg.tether && cg.tether.ils) {
+            usdP = cg.tether.ils;
+            usdC = cg.tether.ils_24h_change || usdC;
+          }
+          if (cg && cg["stasis-eurs"] && cg["stasis-eurs"].usd) {
+            euP = cg["stasis-eurs"].usd;
+            euC = cg["stasis-eurs"].usd_24h_change || euC;
+          }
         } catch {}
-        const data = { usd: { price: usdP, changePct: usdC }, eur: { price: usdP * euP, changePct: usdC + euC }, eu: { price: euP, changePct: euC } };
-        global._fxCache = { t: Date.now(), data };
-        return send(200, JSON.stringify(data));
+        return send(200, JSON.stringify({
+          usd: { price: usdP, changePct: usdC },
+          eur: { price: usdP * euP, changePct: usdC + euC },
+          eu: { price: euP, changePct: euC }
+        }));
       } catch (e) { return send(500, JSON.stringify({ error: e.message })); }
-    } catch (e) { return send(500, JSON.stringify({ error: e.message })); }
     }
     if (u.pathname === "/api/live") {
       const sym = (u.searchParams.get("symbol")||"NVDA").toUpperCase();
