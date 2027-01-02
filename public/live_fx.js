@@ -19,7 +19,7 @@
 
   async function renderProFx() {
     let euP = 1.0410, euC = 0.05;
-    let usdtDrift = 1.0;
+    let usdtDrift = 1.0, baseUsdtRef = null;
 
     // 1. משיכת נתונים חיים 24/7 מ-Binance ו-Kraken (פעיל גם בשבת וראשון!)
     try {
@@ -35,7 +35,7 @@
         euC = Number(bnEu.priceChangePercent || 0);
       }
       if (krUsdt && krUsdt.result && krUsdt.result.USDTZUSD) {
-        usdtDrift = Number(krUsdt.result.USDTZUSD.c[0]) || 1.0;
+        const rawUsdt = Number(krUsdt.result.USDTZUSD.c[0]) || 1.0; if (!baseUsdtRef) baseUsdtRef = rawUsdt; usdtDrift = rawUsdt / baseUsdtRef;
       }
     } catch {}
 
