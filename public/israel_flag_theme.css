@@ -1,18 +1,35 @@
+/* Full-Screen Israeli Flag Skin (Matching the exact style of the US Flag Skin) */
+body.il-market-active {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 200 200'%3E%3Cpolygon points='100,25 165,138 35,138' fill='none' stroke='rgba(56,189,248,0.16)' stroke-width='5'/%3E%3Cpolygon points='100,175 165,62 35,62' fill='none' stroke='rgba(56,189,248,0.16)' stroke-width='5'/%3E%3C/svg%3E") no-repeat 85% 18% / 220px 220px,
+    linear-gradient(180deg, rgba(0, 56, 184, 0.36) 0%, rgba(0, 56, 184, 0.36) 8%, rgba(255, 255, 255, 0.08) 9%, transparent 14%, transparent 86%, rgba(255, 255, 255, 0.08) 91%, rgba(0, 56, 184, 0.36) 92%, rgba(0, 56, 184, 0.36) 100%),
+    repeating-linear-gradient(-15deg, rgba(0, 56, 184, 0.16) 0px, rgba(0, 56, 184, 0.16) 18px, rgba(255, 255, 255, 0.05) 18px, rgba(255, 255, 255, 0.05) 36px),
+    radial-gradient(circle at 82% 16%, rgba(14, 165, 233, 0.42) 0%, #071636 52%, #030917 100%) !important;
+  background-attachment: fixed !important;
+}
 
-/* Override all US flag active button styles with Israeli Blue & White Flag when in TASE mode */
+body.il-market-active header#exact-header {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 120 120'%3E%3Cpolygon points='60,15 98,82 22,82' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='4'/%3E%3Cpolygon points='60,105 98,38 22,38' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='4'/%3E%3C/svg%3E") no-repeat 14% 50% / 96px 96px,
+    linear-gradient(180deg, rgba(0, 56, 184, 0.92) 0%, rgba(0, 56, 184, 0.92) 13%, rgba(255, 255, 255, 0.22) 14%, rgba(11, 28, 66, 0.92) 50%, rgba(255, 255, 255, 0.22) 86%, rgba(0, 56, 184, 0.92) 87%, rgba(0, 56, 184, 0.92) 100%) !important;
+  border: 2px solid #7dd3fc !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 38px rgba(56, 189, 248, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.45) !important;
+}
+
 body.il-market-active .tabs .tab-btn:hover,
 body.il-market-active .tabs .tab-btn.active {
-  background: linear-gradient(180deg, #0038b8 0%, #0038b8 18%, #e2e8f0 19%, #1e3a8a 50%, #e2e8f0 81%, #0038b8 82%, #0038b8 100%) !important;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 60 60'%3E%3Cpolygon points='30,8 48,40 12,40' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='2.5'/%3E%3Cpolygon points='30,52 48,20 12,20' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat 86% 50% / 34px 34px,
+    linear-gradient(180deg, #0038b8 0%, #0038b8 16%, rgba(255,255,255,0.25) 17%, #0f2964 50%, rgba(255,255,255,0.25) 83%, #0038b8 84%, #0038b8 100%) !important;
   border: 2px solid #ffffff !important;
-  box-shadow: 0 0 28px rgba(56, 189, 248, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.65) !important;
   color: #ffffff !important;
 }
 
-/* Override all US flag active button styles with Israeli Blue & White Flag when in TASE mode */
-body.il-market-active .tabs .tab-btn:hover,
-body.il-market-active .tabs .tab-btn.active {
-  background: linear-gradient(180deg, #0038b8 0%, #0038b8 18%, #e2e8f0 19%, #1e3a8a 50%, #e2e8f0 81%, #0038b8 82%, #0038b8 100%) !important;
-  border: 2px solid #ffffff !important;
-  box-shadow: 0 0 28px rgba(56, 189, 248, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
-  color: #ffffff !important;
+body.il-market-active #idx-bar, body.il-market-active .idx-row,
+body.il-market-active #v-watch, body.il-market-active #v-div,
+body.il-market-active #v-mag7, body.il-market-active #v-sec,
+body.il-market-active #view-arb, body.il-market-active #view-ext,
+body.il-market-active #v-ai, body.il-market-active #v-gem {
+  display: none !important;
 }
