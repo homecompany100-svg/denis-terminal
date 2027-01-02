@@ -4,7 +4,7 @@
     const s = (sym || "").toUpperCase().trim();
     if (!s) return;
     window._curSym = s;
-    const isMobile = window.innerWidth <= 900 || ("ontouchstart" in window && window.innerWidth <= 1024);
+    const isMobile = document.body.classList.contains("il-market-active") || window.innerWidth <= 900 || ("ontouchstart" in window && window.innerWidth <= 1024);
     if (isMobile && typeof window.openLeumiChart === "function") {
       window.openLeumiChart(s);
     } else if (typeof window.openStockChart === "function") {

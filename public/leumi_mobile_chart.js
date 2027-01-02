@@ -25,7 +25,7 @@
     const fx = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
     try {
       const d = await (await fetch(`/api/live?symbol=${encodeURIComponent(curSym)}&range=${curR}&interval=${curI}&t=${Date.now()}`)).json();
-      if (!d || !d.pts || d.pts.length < 2) return;
+      if (!d || !d.pts || d.pts.length < 2) { if (curR === "1d") { curR = "1mo"; curI = "1d"; return drawLeumiChart(); } return; }
       const pts = d.pts.slice(-75).map(p => ({ o: p.o || p.c, h: p.h || p.c, l: p.l || p.c, c: p.c }));
       const p = Number(d.price) || pts.at(-1).c, basePx = curR === "1d" ? (d.prev || pts[0].o) : pts[0].o;
       const chg = basePx ? ((p / basePx - 1) * 100) : 0, up = chg >= 0, clr = up ? "#30d158" : "#ff453a";
