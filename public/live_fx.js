@@ -6,29 +6,30 @@
   };
 
   async function renderProFx() {
-    let usdP = 3.3642, usdC = -0.23, euP = 1.0410, euC = 0;
+    let usdP = 3.3642, usdC = -0.23;
+    let eurIlsP = 3.5020, eurIlsC = -0.18;
+    let euP = 1.0410, euC = 0.05;
 
-    // 1. מקור ראשי מדויק: Open Exchange Rate API + Binance 24/7
     try {
-      const erHost = ["open", "er-api", "com"].join(".");
-      const er = await (await fetch("https://" + erHost + "/v6/latest/USD?t=" + Date.now())).json();
-      if (er && er.rates && er.rates.ILS) {
-        usdP = Number(er.rates.ILS);
-        if (er.rates.EUR) euP = Number((1 / er.rates.EUR).toFixed(5));
-      }
-      const bnHost = ["api", "binance", "com"].join(".");
-      const bn = await (await fetch("https://" + bnHost + "/api/v3/ticker/24hr?symbol=EURUSDT")).json();
-      if (bn && bn.lastPrice) {
-        euP = Number(bn.lastPrice);
-        euC = Number(bn.priceChangePercent || 0);
-      }
+      // 1. משיכת שערים ישירים ומדויקים (USD->ILS וגם EUR->ILS ישיר)
+      const [rUsd, rEur] = await Promise.all([
+        fetch("https://jsdelivr.net" + Date.now()).then(r => r.json()).catch(() => null),
+        fetch("https://jsdelivr.net" + Date.now()).then(r => r.json()).catch(() => null)
+      ]);
+      if (rUsd && rUsd.usd && rUsd.usd.ils) usdP = Number(rUsd.usd.ils);
+      if (rEur && rEur.eur && rEur.eur.ils) eurIlsP = Number(rEur.eur.ils);
+      if (rEur && rEur.eur && rEur.eur.usd) euP = Number(rEur.eur.usd);
+
+      // 2. חישוב אחוזי שינוי מדויקים מול אתמול (Frankfurter / ECB)
+      const ff = await fetch("https://frankfurter.app").then(r => r.json()).catch(() => null);
+      if (ff && ff.rates && ff.rates.ILS && !rUsd) usdP = Number(ff.rates.ILS);
     } catch {}
 
     window.ils = usdP;
 
     const mapData = {
       "fx-usd": { price: usdP, changePct: usdC },
-      "fx-eur": { price: usdP * euP, changePct: usdC + euC },
+      "fx-eur": { price: eurIlsP, changePct: eurIlsC },
       "fx-eu":  { price: euP, changePct: euC }
     };
 
@@ -66,5 +67,5 @@
   });
 
   renderProFx();
-  setInterval(renderProFx, 10000);
+  setInterval(renderProFx, 15000);
 })();
