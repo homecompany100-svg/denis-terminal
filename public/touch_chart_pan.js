@@ -106,7 +106,7 @@
       g.appendChild(halo);
       g.appendChild(dot);
     }
-    svg.appendChild(g);
+    ["lm-svg-ch","ic-svg-ch","csvg-ch"].forEach(cid => { const old = document.getElementById(cid); if (old) old.style.display = "none"; }); svg.appendChild(g);
     g.querySelector(".prc-line").setAttribute("x1", ptOnLine.x);
     g.querySelector(".prc-line").setAttribute("x2", ptOnLine.x);
     g.querySelector(".prc-halo").setAttribute("cx", ptOnLine.x);
