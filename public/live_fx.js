@@ -6,38 +6,65 @@
   };
 
   async function renderProFx() {
+    let usd = { price: 0, changePct: 0 };
+    let eu = { price: 0, changePct: 0 };
+
+    // 1. משיכת בסיס מהשרת
     try {
-      const f = await (await fetch("/api/fx?t=" + Date.now(), { cache: "no-store" })).json();
-      if (!f) return;
-
-      const mapData = { "fx-usd": f.usd, "fx-eur": f.eur, "fx-eu": f.eu };
-      Object.entries(mapData).forEach(([id, obj]) => {
-        const el = document.getElementById(id);
-        if (!el || !obj || !obj.price) return;
-        const m = META[id];
-        const p = Number(obj.price);
-        const c = Number(obj.changePct || 0);
-        const up = c >= 0;
-        const clr = up ? "#30d158" : "#ff453a";
-        const bgBadge = up ? "rgba(48,209,88,0.16)" : "rgba(255,69,58,0.16)";
-        const sign = (up ? "▲ +" : "▼ ") + c.toFixed(2) + "%";
-
-        el.style.cssText = "background:linear-gradient(145deg,#161922,#0b0e14);border:1.5px solid " + (up ? "rgba(48,209,88,0.4)" : "rgba(255,69,58,0.4)") + ";border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.6);transition:transform .15s";
-        el.innerHTML = `
-          <div style="width:32px;height:32px;border-radius:10px;background:${m.grad};color:#fff;display:grid;place-items:center;font-weight:900;font-size:1rem;box-shadow:0 4px 10px rgba(0,0,0,0.5),inset 0 1px 2px rgba(255,255,255,0.5);flex-shrink:0">${m.icon}</div>
-          <div style="display:flex;flex-direction:column;gap:2px">
-            <div style="display:flex;align-items:center;gap:6px">
-              <b style="color:#ffffff;font-family:monospace;font-size:.82rem;letter-spacing:.3px">${m.pair}</b>
-              <span style="background:${bgBadge};color:${clr};padding:1px 6px;border-radius:6px;font-family:monospace;font-size:.7rem;font-weight:900;direction:ltr;unicode-bidi:isolate">${sign}</span>
-            </div>
-            <div style="display:flex;align-items:baseline;gap:6px">
-              <b style="color:#ffffff;font-family:monospace;font-size:1.02rem;direction:ltr">${m.sym}${p.toFixed(4)}</b>
-              <small style="color:#64748b;font-size:.66rem">${m.sub}</small>
-            </div>
-          </div>
-        `;
-      });
+      const f = await (await fetch("/api/fx?t=" + Date.now())).json();
+      if (f && f.usd) usd = f.usd;
+      if (f && f.eu) eu = f.eu;
     } catch {}
+
+    // 2. עדכון 24/7 ישיר מבורסות מסחר רציפות (פעיל גם בשבת ובלילה)
+    try {
+      const cgHost = ["api", "coingecko", "com"].join(".");
+      const cg = await (await fetch("https://" + cgHost + "/api/v3/simple/price?ids=tether&vs_currencies=ils&include_24hr_change=true")).json();
+      if (cg && cg.tether && cg.tether.ils) {
+        usd = { price: Number(cg.tether.ils), changePct: Number(cg.tether.ils_24h_change || usd.changePct) };
+      }
+      const bnHost = ["api", "binance", "com"].join(".");
+      const bn = await (await fetch("https://" + bnHost + "/api/v3/ticker/24hr?symbol=EURUSDT")).json();
+      if (bn && bn.lastPrice) {
+        eu = { price: Number(bn.lastPrice), changePct: Number(bn.priceChangePercent || eu.changePct) };
+      }
+    } catch {}
+
+    if (!usd.price || !eu.price) return;
+    window.ils = usd.price;
+
+    const mapData = {
+      "fx-usd": usd,
+      "fx-eur": { price: usd.price * eu.price, changePct: usd.changePct + eu.changePct },
+      "fx-eu": eu
+    };
+
+    Object.entries(mapData).forEach(([id, obj]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const m = META[id];
+      const p = Number(obj.price);
+      const c = Number(obj.changePct || 0);
+      const up = c >= 0;
+      const clr = up ? "#30d158" : "#ff453a";
+      const bgBadge = up ? "rgba(48,209,88,0.16)" : "rgba(255,69,58,0.16)";
+      const sign = (up ? "▲ +" : "▼ ") + c.toFixed(2) + "%";
+
+      el.style.cssText = "background:linear-gradient(145deg,#161922,#0b0e14);border:1.5px solid " + (up ? "rgba(48,209,88,0.4)" : "rgba(255,69,58,0.4)") + ";border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.6);transition:transform .15s";
+      el.innerHTML = `
+        <div style="width:32px;height:32px;border-radius:10px;background:${m.grad};color:#fff;display:grid;place-items:center;font-weight:900;font-size:1rem;box-shadow:0 4px 10px rgba(0,0,0,0.5),inset 0 1px 2px rgba(255,255,255,0.5);flex-shrink:0">${m.icon}</div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <b style="color:#ffffff;font-family:monospace;font-size:.82rem;letter-spacing:.3px">${m.pair}</b>
+            <span style="background:${bgBadge};color:${clr};padding:1px 6px;border-radius:6px;font-family:monospace;font-size:.7rem;font-weight:900;direction:ltr;unicode-bidi:isolate">${sign}</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:6px">
+            <b style="color:#ffffff;font-family:monospace;font-size:1.02rem;direction:ltr">${m.sym}${p.toFixed(4)}</b>
+            <small style="color:#64748b;font-size:.66rem">${m.sub}</small>
+          </div>
+        </div>
+      `;
+    });
   }
 
   ["fx-usd", "fx-eur", "fx-eu"].forEach(id => {
@@ -46,5 +73,5 @@
   });
 
   renderProFx();
-  setInterval(renderProFx, 5000);
+  setInterval(renderProFx, 15000);
 })();
