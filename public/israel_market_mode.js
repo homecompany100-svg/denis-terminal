@@ -50,6 +50,15 @@
     const sub = Array.from(document.querySelectorAll("#exact-header div")).find(d => d.textContent.includes("WALL ST") || d.textContent.includes("בורסת תל אביב"));
     document.body.classList.toggle("il-market-active", isIL);
 
+    const bUs = document.getElementById("sw-us"), bIl = document.getElementById("sw-il");
+    if (bUs && bIl) {
+      bUs.style.background = !isIL ? "linear-gradient(135deg,#1e3a8a,#7f1d1d)" : "transparent";
+      bUs.style.borderColor = !isIL ? "#fde047" : "transparent";
+      bUs.style.color = !isIL ? "#fff" : "#94a3b8";
+      bIl.style.background = isIL ? "linear-gradient(135deg,#0038b8,#0369a1)" : "transparent";
+      bIl.style.borderColor = isIL ? "#7dd3fc" : "transparent";
+      bIl.style.color = isIL ? "#fff" : "#94a3b8";
+    }
     if (isIL) {
       if (pill) {
         if (!origPill) origPill = pill.innerHTML;
@@ -72,13 +81,23 @@
 
   setInterval(() => {
     const h = document.getElementById("exact-header");
-    if (!h || document.getElementById("il-us-market-toggle")) return;
-    const b = document.createElement("button"); b.id = "il-us-market-toggle";
-    b.style.cssText = "display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:99px;background:linear-gradient(135deg,#0038b8,#1d4ed8);border:1.5px solid #38bdf8;color:#fff;font-weight:900;font-size:.78rem;cursor:pointer;margin-top:2px";
-    b.innerHTML = `${FLAG}<span>עבור לבורסת ישראל (TASE)</span>`;
-    b.onclick = toggleIL;
-    h.insertBefore(b, h.children[2] || null);
-  }, 450);
+    if (!h || document.getElementById("top-market-switch")) return;
+    const oldBtn = document.getElementById("il-us-market-toggle");
+    if (oldBtn) oldBtn.remove();
+
+    const US_F = `<svg viewBox="0 0 36 24" width="18" height="12" style="border-radius:2px"><rect width="36" height="24" fill="#b91c1c"/><path d="M0 4h36M0 9h36M0 14h36M0 19h36" stroke="#fff" stroke-width="2"/><rect width="15" height="13" fill="#1e3a8a"/></svg>`;
+    const bar = document.createElement("div");
+    bar.id = "top-market-switch";
+    bar.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:340px;background:rgba(7,12,24,0.85);padding:4px;border-radius:99px;border:1px solid rgba(250,204,21,0.45);margin-bottom:4px";
+    bar.innerHTML = `
+      <button id="sw-us" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-radius:99px;border:1px solid #fde047;background:linear-gradient(135deg,#1e3a8a,#7f1d1d);color:#fff;font-weight:900;font-size:.78rem;cursor:pointer">${US_F}<span>וול סטריט</span></button>
+      <button id="sw-il" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-radius:99px;border:1px solid transparent;background:transparent;color:#94a3b8;font-weight:900;font-size:.78rem;cursor:pointer">${FLAG}<span>תל אביב</span></button>
+    `;
+    h.insertBefore(bar, h.firstChild);
+
+    document.getElementById("sw-us").onclick = () => { if (isIL) toggleIL(); };
+    document.getElementById("sw-il").onclick = () => { if (!isIL) toggleIL(); };
+  }, 400);
 
   document.addEventListener("click", e => {
     if (!isIL) return;
