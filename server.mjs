@@ -40,11 +40,11 @@ async function fetchTrueLive247(sym) {
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
   const cleanSym = sym.toUpperCase();
   const cleanExtra = /\.TA$/i.test(cleanSym) ? "" : extra;
-  const h1 = ["https://query", "2.finance.", "yahoo.com"].join("");
-  const h2 = ["https://query", "1.finance.", "yahoo.com"].join("");
+  const hostA = "https://query" + "2.finance." + "yahoo.com";
+  const hostB = "https://query" + "1.finance." + "yahoo.com";
   const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 
-  for (const h of [h1, h2]) {
+  for (const h of [hostA, hostB]) {
     try {
       const r = await fetch(h + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra, {
         headers: { "user-agent": ua, "accept": "application/json" }
@@ -52,30 +52,6 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
       if (r.ok) {
         const j = await r.json();
         if (j?.chart?.result?.[0]) return j.chart.result[0];
-      }
-    } catch {}
-  }
-
-  // גיבוי Google Finance TLV עבור מניות ת"א
-  if (/\.TA$/i.test(cleanSym)) {
-    try {
-      const base = cleanSym.replace(/\.TA$/i, "");
-      const gfUrl = ["https://www.google", ".com/finance/quote/", base, ":TLV"].join("");
-      const gr = await fetch(gfUrl, { headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9" } });
-      if (gr.ok) {
-        const html = await gr.text();
-        const mPx = html.match(/data-last-price="([0-9.]+)"/);
-        const mPrev = html.match(/data-previous-close="([0-9.]+)"/);
-        if (mPx) {
-          const px = parseFloat(mPx[1]);
-          const prev = mPrev ? parseFloat(mPrev[1]) : px;
-          const nowTs = Math.floor(Date.now() / 1000);
-          return {
-            meta: { regularMarketPrice: px, chartPreviousClose: prev, regularMarketDayHigh: Math.max(px, prev), regularMarketDayLow: Math.min(px, prev) },
-            timestamp: [nowTs - 259200, nowTs - 172800, nowTs - 86400, nowTs],
-            indicators: { quote: [{ open: [prev, prev, px, px], high: [Math.max(px,prev), prev, px, px], low: [Math.min(px,prev), prev, px, px], close: [prev, (prev+px)/2, prev, px] }] }
-          };
-        }
       }
     } catch {}
   }
