@@ -1,48 +1,47 @@
 (function () {
-  localStorage.removeItem("denis_fx_base");
-  localStorage.removeItem("denis_manual_usd_ils");
+  // הסרת כרטיסיות כפולות אם נוצרו קודם
+  ["pro-fx-usd", "pro-fx-eur", "pro-fx-eu"].forEach(id => {
+    const dup = document.getElementById(id);
+    if (dup) dup.remove();
+  });
 
   const META = [
-    { oldId: "fx-usd", newId: "pro-fx-usd", pair: "USD / ILS", sub: "דולר • שקל", sym: "₪", icon: "$", grad: "linear-gradient(145deg,#30d158,#059669)" },
-    { oldId: "fx-eur", newId: "pro-fx-eur", pair: "EUR / ILS", sub: "אירו • שקל", sym: "₪", icon: "€", grad: "linear-gradient(145deg,#38bdf8,#1d4ed8)" },
-    { oldId: "fx-eu",  newId: "pro-fx-eu",  pair: "EUR / USD", sub: "אירו • דולר", sym: "$", icon: "⇄", grad: "linear-gradient(145deg,#facc15,#b45309)" }
+    { id: "fx-usd", pair: "USD / ILS", sub: "דולר • שקל", sym: "₪", icon: "$", grad: "linear-gradient(145deg,#30d158,#059669)" },
+    { id: "fx-eur", pair: "EUR / ILS", sub: "אירו • שקל", sym: "₪", icon: "€", grad: "linear-gradient(145deg,#38bdf8,#1d4ed8)" },
+    { id: "fx-eu",  pair: "EUR / USD", sub: "אירו • דולר", sym: "$", icon: "⇄", grad: "linear-gradient(145deg,#facc15,#b45309)" }
   ];
 
   let liveUsd = 3.3642, liveUsdChg = -0.23, baseUsdtRef = null;
   window.ils = liveUsd;
   window.getIlsRate = () => liveUsd;
 
-  function ensureCards() {
+  function setupOriginalBoxes() {
     META.forEach(m => {
-      const oldEl = document.getElementById(m.oldId);
-      if (!oldEl) return;
-      oldEl.style.display = "none";
-
-      if (!document.getElementById(m.newId)) {
-        const card = document.createElement("div");
-        card.id = m.newId;
-        card.style.cssText = "background:linear-gradient(145deg,#161922,#0b0e14);border:1.5px solid rgba(48,209,88,0.4);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.6)";
-        card.innerHTML = `
-          <div style="width:32px;height:32px;border-radius:10px;background:${m.grad};color:#fff;display:grid;place-items:center;font-weight:900;font-size:1rem;flex-shrink:0">${m.icon}</div>
-          <div style="display:flex;flex-direction:column;gap:2px">
-            <div style="display:flex;align-items:center;gap:6px">
-              <b style="color:#ffffff;font-family:monospace;font-size:.82rem">${m.pair}</b>
-              <span id="${m.newId}-chg" style="padding:1px 6px;border-radius:6px;font-family:monospace;font-size:.7rem;font-weight:900;direction:ltr;unicode-bidi:isolate"></span>
-            </div>
-            <div style="display:flex;align-items:baseline;gap:6px">
-              <b id="${m.newId}-px" style="color:#ffffff;font-family:monospace;font-size:1.02rem;direction:ltr"></b>
-              <small style="color:#64748b;font-size:.66rem">${m.sub}</small>
-            </div>
+      const box = document.getElementById(m.id);
+      if (!box) return;
+      box.style.setProperty("display", "flex", "important");
+      if (box.dataset.proBuilt === "1") return;
+      box.dataset.proBuilt = "1";
+      box.style.cssText += ";background:linear-gradient(145deg,#161922,#0b0e14)!important;border:1.5px solid rgba(48,209,88,0.4)!important;border-radius:14px!important;padding:8px 12px!important;align-items:center!important;gap:10px!important;cursor:pointer!important;box-shadow:0 6px 16px rgba(0,0,0,0.6)!important";
+      box.innerHTML = `
+        <div style="width:32px;height:32px;border-radius:10px;background:${m.grad};color:#fff;display:grid;place-items:center;font-weight:900;font-size:1rem;flex-shrink:0">${m.icon}</div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <b style="color:#ffffff;font-family:monospace;font-size:.82rem">${m.pair}</b>
+            <span id="${m.id}-chg" style="padding:1px 6px;border-radius:6px;font-family:monospace;font-size:.7rem;font-weight:900;direction:ltr;unicode-bidi:isolate"></span>
           </div>
-        `;
-        card.onclick = refreshFxLive;
-        oldEl.parentNode.insertBefore(card, oldEl);
-      }
+          <div style="display:flex;align-items:baseline;gap:6px">
+            <b id="${m.id}-px" style="color:#ffffff;font-family:monospace;font-size:1.02rem;direction:ltr"></b>
+            <small style="color:#64748b;font-size:.66rem">${m.sub}</small>
+          </div>
+        </div>
+      `;
+      box.onclick = refreshFxLive;
     });
   }
 
   async function refreshFxLive() {
-    ensureCards();
+    setupOriginalBoxes();
     let euP = 1.0410, euC = 0.05, usdtDrift = 1.0;
 
     try {
@@ -82,20 +81,20 @@
     try { if (typeof ils !== "undefined") ils = curUsd; } catch {}
 
     const vals = {
-      "pro-fx-usd": { sym: "₪", p: curUsd, c: curUsdChg },
-      "pro-fx-eur": { sym: "₪", p: curEur, c: curEurChg },
-      "pro-fx-eu":  { sym: "$", p: euP,    c: euC }
+      "fx-usd": { sym: "₪", p: curUsd, c: curUsdChg },
+      "fx-eur": { sym: "₪", p: curEur, c: curEurChg },
+      "fx-eu":  { sym: "$", p: euP,    c: euC }
     };
 
     Object.entries(vals).forEach(([id, v]) => {
-      const card = document.getElementById(id);
+      const box = document.getElementById(id);
       const pxEl = document.getElementById(id + "-px");
       const chgEl = document.getElementById(id + "-chg");
-      if (!card || !pxEl || !chgEl) return;
+      if (!box || !pxEl || !chgEl) return;
 
       const up = v.c >= 0;
       const clr = up ? "#30d158" : "#ff453a";
-      card.style.borderColor = up ? "rgba(48,209,88,0.4)" : "rgba(255,69,58,0.4)";
+      box.style.setProperty("border-color", up ? "rgba(48,209,88,0.4)" : "rgba(255,69,58,0.4)", "important");
       pxEl.textContent = v.sym + v.p.toFixed(4);
       chgEl.textContent = (up ? "▲ +" : "▼ ") + v.c.toFixed(2) + "%";
       chgEl.style.color = clr;
