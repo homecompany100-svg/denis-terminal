@@ -60,3 +60,29 @@ header#exact-header > div:first-child {
   background: radial-gradient(circle at 50% 0%, rgba(253, 224, 71, 0.35), transparent 70%), linear-gradient(180deg, #8f6b19 0%, #382b0f 100%) !important;
   box-shadow: 0 0 36px rgba(250, 204, 21, 0.72), inset 0 1.5px 1px rgba(254, 240, 138, 0.9) !important;
 }
+
+/* iOS Notch/Dynamic Island Safe-Area & Glowing Button Icons */
+@media (max-width: 767px) {
+  body {
+    padding-top: max(env(safe-area-inset-top), 42px) !important;
+  }
+}
+#world-clock-bar {
+  background: linear-gradient(90deg, rgba(16,22,34,0.95), rgba(26,34,52,0.95), rgba(16,22,34,0.95)) !important;
+  border: 1px solid rgba(234, 196, 108, 0.35) !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.75) !important;
+}
+.tabs .tab-btn {
+  position: relative !important;
+  overflow: hidden !important;
+  letter-spacing: 0.2px !important;
+}
+.tabs .tab-btn.active::after {
+  content: "✦" !important;
+  position: absolute !important;
+  top: 5px !important;
+  left: 8px !important;
+  font-size: 9px !important;
+  color: #fef08a !important;
+  opacity: 0.85 !important;
+}
