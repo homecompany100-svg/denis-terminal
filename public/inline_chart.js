@@ -1,6 +1,6 @@
 (function () {
   window.openStockChart = async function (sym) {
-    window._curSym = sym;
+    window._curSym = sym; if (typeof window.renderProChart === "function") setTimeout(() => window.renderProChart(sym, "ic-svg"), 80);
 
     let box = document.getElementById("inline-stock-chart-box");
     if (!box) {
