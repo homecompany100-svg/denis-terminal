@@ -8,12 +8,7 @@
     const mst = document.getElementById("mst");
     if (!tbody) return;
 
-    let fxRate = 3.38;
-    try {
-      const fxEl = document.getElementById("fx-usd");
-      const mFx = fxEl && fxEl.textContent.match(/(\d+\.\d+)/);
-      if (mFx) fxRate = parseFloat(mFx[1]);
-    } catch {}
+    let fxRate = window.getIlsRate ? window.getIlsRate() : (window.ils || 3.3642);
 
     let list = [];
     try {
