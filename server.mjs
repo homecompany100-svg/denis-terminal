@@ -57,6 +57,29 @@ createServer(async (req, res) => {
         }));
       } catch (e) { return send(500, JSON.stringify({ error: e.message })); }
     }
+    
+    if (u.pathname === "/api/dividends") {
+      const sym = (u.searchParams.get("symbol") || "KO").toUpperCase();
+      try {
+        const yUrl = "https://yahoo.com" + encodeURIComponent(sym) + "?range=11y&interval=1mo&events=div";
+        const j = await (await fetch(yUrl, { headers: { "User-Agent": "Mozilla/5.0" } })).json();
+        const divs = j?.chart?.result?.[0]?.events?.dividends || {};
+        const byYear = {};
+        Object.values(divs).forEach(d => {
+          const yr = new Date(d.date * 1000).getFullYear();
+          byYear[yr] = (byYear[yr] || 0) + Number(d.amount || 0);
+        });
+        const years = Object.keys(byYear).map(Number).sort((a, b) => a - b).slice(-11);
+        const rows = [];
+        for (let i = 1; i < years.length; i++) {
+          const y = years[i], prevY = years[i - 1];
+          const amt = byYear[y], prevAmt = byYear[prevY];
+          const pct = prevAmt ? ((amt / prevAmt - 1) * 100) : 0;
+          rows.push({ year: y, amount: Number(amt.toFixed(4)), pct: Number(pct.toFixed(2)) });
+        }
+        return send(200, JSON.stringify({ symbol: sym, history: rows.reverse() }));
+      } catch (e) { return send(200, JSON.stringify({ symbol: sym, history: [] })); }
+    }
     if (u.pathname === "/api/live") {
       const sym = (u.searchParams.get("symbol")||"NVDA").toUpperCase();
       const rng = u.searchParams.get("range") || "1d"; const itv = u.searchParams.get("interval") || "5m"; const res0 = await fetchSym(sym, rng, itv);
