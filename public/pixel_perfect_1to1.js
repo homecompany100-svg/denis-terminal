@@ -24,7 +24,7 @@
               הבית הפיננסי <span style="color:#94a3b8;font-size:.66rem;letter-spacing:1.1px">THE FINANCIAL HOUSE</span>
             </div>
           </div>
-          <img src="/good_bull.png?v=good" style="width:52px;height:52px;border-radius:14px;border:1.5px solid #facc15;box-shadow:0 6px 16px rgba(250,204,21,.35);object-fit:cover">
+          <img id="golden-bull-btn" src="/good_bull.png?v=good" title="דניס • הבית הפיננסי" onclick="document.getElementById('tab-watch')?.click();window.scrollTo({top:0,behavior:'smooth'});" style="width:54px;height:54px;border-radius:14px;border:1.5px solid #facc15;box-shadow:0 6px 16px rgba(250,204,21,.4);object-fit:cover;cursor:pointer;position:relative;z-index:20">
         </div>
 
         <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 16px;border-radius:99px;background:linear-gradient(90deg,#1e3a8a,#7f1d1d);border:1px solid rgba(250,204,21,0.65);color:#ffffff;font-family:monospace;font-size:.73rem;font-weight:900;letter-spacing:1.3px;box-shadow:0 4px 14px rgba(0,0,0,0.55)">
