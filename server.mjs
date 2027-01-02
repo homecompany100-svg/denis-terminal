@@ -61,7 +61,7 @@ createServer(async (req, res) => {
     if (u.pathname === "/api/dividends") {
       const sym = (u.searchParams.get("symbol") || "KO").toUpperCase();
       try {
-        const yUrl = "https://yahoo.com" + encodeURIComponent(sym) + "?range=11y&interval=1mo&events=div";
+        const yUrl = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?range=11y&interval=1mo&events=div";
         const j = await (await fetch(yUrl, { headers: { "User-Agent": "Mozilla/5.0" } })).json();
         const divs = j?.chart?.result?.[0]?.events?.dividends || {};
         const byYear = {};
