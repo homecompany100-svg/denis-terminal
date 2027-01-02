@@ -11,13 +11,13 @@
     <div><h2 style="color:#fff;margin:0;font-size:1.05rem">💰 50 מניות הדיבידנד הוותיקות (Dividend Kings & Aristocrats)</h2><small style="color:#8e8e93">לחץ על חברה לפתיחת הגרף החי</small></div>
     <div style="display:flex;align-items:center;gap:8px"><input id="div-search" placeholder="🔍 סנן שם / סימול / סקטור..." style="background:#1c1d22;border:1px solid #3f3f46;color:#fff;padding:6px 10px;border-radius:9px;font-size:.8rem;outline:none;width:190px"><span id="div-clk" style="color:#30d158;font-family:monospace;font-size:.76rem;font-weight:800">● חי</span></div>
   </div>
-  <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:620px"><table class="ext-tbl"><thead><tr><th>#</th><th>חברה</th><th>רצף העלאות</th><th>תשואה</th><th>שנתי</th><th>שער ($)</th><th>שווי (₪)</th><th>שינוי</th><th>סקטור</th></tr></thead><tbody id="div-body"></tbody></table></div>`;
-  const cache={};
+  <div id="div-year-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px 0"><button data-min="0" data-max="999" style="background:#2c2c2e;border:1.5px solid #facc15;color:#fff;padding:7px 13px;border-radius:10px;font-size:.82rem;font-weight:900;cursor:pointer">📋 הכל (50)</button><button data-min="50" data-max="999" style="background:#16181d;border:1.5px solid #2c2c2e;color:#facc15;padding:7px 13px;border-radius:10px;font-size:.82rem;font-weight:900;cursor:pointer">👑 50+ שנים</button><button data-min="40" data-max="49" style="background:#16181d;border:1.5px solid #2c2c2e;color:#38bdf8;padding:7px 13px;border-radius:10px;font-size:.82rem;font-weight:900;cursor:pointer">🏆 40–49 שנים</button><button data-min="30" data-max="39" style="background:#16181d;border:1.5px solid #2c2c2e;color:#30d158;padding:7px 13px;border-radius:10px;font-size:.82rem;font-weight:900;cursor:pointer">⭐ 30–39 שנים</button></div><div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:620px"><table class="ext-tbl"><thead><tr><th>#</th><th>חברה</th><th>רצף העלאות</th><th>תשואה</th><th>שנתי</th><th>שער ($)</th><th>שווי (₪)</th><th>שינוי</th><th>סקטור</th></tr></thead><tbody id="div-body"></tbody></table></div>`;
+  const cache={};let minYears=0,maxYears=999;
   function draw(qStr){
     const tb=document.getElementById("div-body");if(!tb)return;
     const fx=typeof window.getIlsRate==="function"?window.getIlsRate():(window.ils||3.3642);
     const q=(qStr||"").trim().toLowerCase();
-    tb.innerHTML=DIV_50.map((m,i)=>({...m,idx:i+1})).filter(m=>!q||m.sym.toLowerCase().includes(q)||m.name.toLowerCase().includes(q)||m.sec.toLowerCase().includes(q)).map(m=>{
+    tb.innerHTML=DIV_50.map((m,i)=>({...m,idx:i+1})).filter(m=>m.years>=minYears&&m.years<=maxYears&&(!q||m.sym.toLowerCase().includes(q)||m.name.toLowerCase().includes(q)||m.sec.toLowerCase().includes(q))).map(m=>{
       const l=cache[m.sym]||{p:0,prev:0},c=(l.p&&l.prev)?((l.p/l.prev-1)*100):0,clr=c>=0?"#30d158":"#ff453a";
       const bg=typeof window.getTickerBadge==="function"?window.getTickerBadge(m.sym):"";
       return `<tr style="cursor:pointer" onclick="window.openStockChart('${m.sym}')">
@@ -43,7 +43,20 @@
     }
     const clk=document.getElementById("div-clk");if(clk)clk.textContent="● "+new Date().toLocaleTimeString("he-IL");
   };
-  const sInp=document.getElementById("div-search");if(sInp)sInp.oninput=()=>draw(sInp.value);
+  
+      document.querySelectorAll("#div-year-tabs button").forEach(yb=>{
+        yb.onclick=()=>{
+          minYears=Number(yb.dataset.min)||0;maxYears=Number(yb.dataset.max)||999;
+          document.querySelectorAll("#div-year-tabs button").forEach(x=>{
+            const act=Number(x.dataset.min)===minYears&&Number(x.dataset.max)===maxYears;
+            x.style.background=act?"#2c2c2e":"#16181d";
+            x.style.borderColor=act?"#facc15":"#2c2c2e";
+          });
+          draw(document.getElementById("div-search")?.value||"");
+        };
+      });
+      const sInp=document.getElementById("div-search");
+    if(sInp)sInp.oninput=()=>draw(sInp.value);
   btn.onclick=()=>{
     document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));btn.classList.add("active");
     ["view-arb","view-ext","v-sec","v-ai","v-gem","v-mag7","v-watch","v-div"].forEach(id=>{const p=document.getElementById(id);if(p)p.style.display="none";});
