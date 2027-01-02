@@ -9,6 +9,8 @@
       window.openLeumiChart(s);
     } else if (typeof window.openStockChart === "function") {
       window.openStockChart(s);
+      const box = document.getElementById("inline-stock-chart-box");
+      if (box) { box.style.display = "block"; box.scrollIntoView({ behavior: "smooth", block: "center" }); }
     }
     setTimeout(() => {
       if (typeof window.renderUniversalArbitrage === "function") {

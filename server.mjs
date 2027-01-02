@@ -12,7 +12,7 @@ let cache = { at: 0, data: null };
 
 
 async function fetchTrueLive247(sym) {
-  const resDaily = await fetchSym(sym, "5d", "1d", "&includePrePost=true");
+  const resDaily = await fetchSym(sym, "1mo", "1d", "");
   const md = resDaily.meta;
   const dCloses = (resDaily.indicators?.quote?.[0]?.close || []).filter(v => typeof v === "number" && v > 0);
   const regPx = Number(md.regularMarketPrice) || (dCloses.length ? dCloses[dCloses.length - 1] : 0);
@@ -37,10 +37,11 @@ async function fetchTrueLive247(sym) {
 }
 
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
-  let cleanSym = sym.toUpperCase();
-    const cleanExtra = /\.TA$/i.test(cleanSym) ? "" : extra;
+  const cleanSym = sym.toUpperCase();
+  const cleanExtra = /\.TA$/i.test(cleanSym) ? "" : extra;
   const r = await fetch(Y + "/v8/finance/chart/" + encodeURIComponent(cleanSym) + "?interval=" + interval + "&range=" + range + cleanExtra, {headers:{"user-agent":"Mozilla/5.0"}});
-  return (await r.json()).chart.result[0];
+  const j = await r.json();
+  return j?.chart?.result?.[0] || null;
 }
 
 createServer(async (req, res) => {
