@@ -10,9 +10,9 @@
   async function renderProFx() {
     try {
       const [uRes, eRes, euRes] = await Promise.all([
-        fetch("/api/live?symbol=ILS=X&t=" + Date.now()).then(r => r.json()),
-        fetch("/api/live?symbol=EURILS=X&t=" + Date.now()).then(r => r.json()),
-        fetch("/api/live?symbol=EURUSD=X&t=" + Date.now()).then(r => r.json())
+        fetch("/api/live?symbol=ILS%3DX&t=" + Date.now()).then(r => r.json()),
+        fetch("/api/live?symbol=EURILS%3DX&t=" + Date.now()).then(r => r.json()),
+        fetch("/api/live?symbol=EURUSD%3DX&t=" + Date.now()).then(r => r.json())
       ]);
 
       const usdP = Number(uRes?.price) || 3.3642;
