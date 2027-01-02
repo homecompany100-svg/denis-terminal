@@ -36,28 +36,7 @@ run = async function() {
 };
 run();
 
-fx = async function() {
-  try {
-    const f = await (await fetch("/api/fx")).json();
-    const card = (id, sym, pairName, coinTxt, grad, o) => {
-      if (!o || !o.price) return;
-      const c = Number(o.changePct || 0), up = c >= 0;
-      const badge = '<span style="font-size:.7rem;font-weight:800;padding:2px 6px;border-radius:5px;background:' + (up ? 'rgba(16,185,129,.18);color:#34d399' : 'rgba(244,63,94,.18);color:#fb7185') + '">' + (up ? '▲ +' : '▼ ') + c.toFixed(2) + '%</span>';
-      document.getElementById(id).innerHTML =
-        '<div class="fx-coin" style="background:' + grad + ';color:#040812">' + coinTxt + '</div>' +
-        '<div style="text-align:right;line-height:1.25">' +
-          '<div style="font-size:.68rem;color:#94a3b8;font-weight:700;letter-spacing:.3px">' + pairName + '</div>' +
-          '<div style="display:flex;align-items:center;gap:6px;margin-top:2px">' +
-            '<b style="color:#ffffff;font-size:1.05rem;font-family:monospace">' + sym + Number(o.price).toFixed(4) + '</b>' + badge +
-          '</div>' +
-        '</div>';
-    };
-    if (f.usd && f.usd.price) { ils = f.usd.price; card("fx-usd", "₪", "דולר / שקל", "$/₪", "linear-gradient(135deg,#34d399,#059669)", f.usd); }
-    if (f.eur && f.eur.price) card("fx-eur", "₪", "אירו / שקל", "€/₪", "linear-gradient(135deg,#38bdf8,#0284c7)", f.eur);
-    if (f.eu && f.eu.price) card("fx-eu", "$", "אירו / דולר", "€/$", "linear-gradient(135deg,#fbbf24,#d97706)", f.eu);
-  } catch (e) {}
-};
-fx();
+fx = async function(){};
 
 const BRAND_LOGOS = {
   NVDA: '<svg viewBox="0 0 32 32" width="24" height="24"><path d="M4 16c5-6 13-7 20-2-5 6-12 7-20 2zm6 0c3-3 7-4 11-1-3 3-7 4-11 1z" fill="#76b900"/><circle cx="15" cy="15.5" r="2" fill="#a3e635"/></svg>',
