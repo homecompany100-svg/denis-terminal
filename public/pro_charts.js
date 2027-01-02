@@ -34,8 +34,7 @@
       if (id === "ic-svg") {
         const icT = document.getElementById("ic-title");
         const icBox = document.getElementById("inline-stock-chart-box");
-        const curSign = /\.TA$/i.test(sym) ? "₪" : "$";
-        if (icT) icT.innerHTML = sym + " " + curSign + p.toFixed(2) + " <span style=\"color:" + tfClr + ";direction:ltr;unicode-bidi:isolate\">(" + signStr + ")" + tfLabel + "</span>";
+        if (icT) icT.innerHTML = sym + " $" + p.toFixed(2) + " <span style=\"color:" + tfClr + ";direction:ltr;unicode-bidi:isolate\">(" + signStr + ")" + tfLabel + "</span>";
         if (icBox) icBox.style.borderColor = tfClr;
       } else {
         const ltT = document.getElementById("lt");

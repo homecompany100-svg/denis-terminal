@@ -29,7 +29,7 @@ async function fetchTrueLive247(sym) {
   if (pts.length < 3 && resDaily.timestamp) { const dq = resDaily.indicators.quote[0]; pts = resDaily.timestamp.map((t,i)=>({t,o:dq.open[i],h:dq.high[i],l:dq.low[i],c:dq.close[i]})).filter(x=>typeof x.c==="number" && x.c > 0); }
   
   const isTaseStock = /\.TA$/i.test(sym) && !/^TA(35|125|90)\.TA$/i.test(sym);
-  const toNis = v => (isTaseStock && v > 100) ? Number((v / 100).toFixed(2)) : v;
+  const toNis = v => (isTaseStock && v > 1000) ? Number((v / 100).toFixed(2)) : v;
   livePx = toNis(livePx); regPx = toNis(regPx); prevPx = toNis(prevPx);
   pts = pts.map(pt => ({ ...pt, o: toNis(pt.o), h: toNis(pt.h), l: toNis(pt.l), c: toNis(pt.c) }));
 
