@@ -64,7 +64,7 @@ const chg=tfChg,clr=tfClr;
       const srLines = "<line x1=65 y1="+resY+" x2=705 y2="+resY+" stroke=#ff453a stroke-dasharray=2,4 opacity=0.65 /><text x=700 y="+(resY-4)+" fill=#ff453a font-size=9.5 font-family=monospace text-anchor=end>התנגדות $"+mx.toFixed(2)+"</text>" +
                       "<line x1=65 y1="+supY+" x2=705 y2="+supY+" stroke=#30d158 stroke-dasharray=2,4 opacity=0.65 /><text x=700 y="+(supY-4)+" fill=#30d158 font-size=9.5 font-family=monospace text-anchor=end>תמיכה $"+mn.toFixed(2)+"</text>";
       const chGrp = "<g id=\""+id+"-ch\" style=\"display:none\"><line id=\""+id+"-cx\" y1=20 y2=190 stroke=#facc15 stroke-dasharray=3 /><line id=\""+id+"-cy\" x1=65 x2=705 stroke=#facc15 stroke-dasharray=3 /><rect x=72 y=6 width=230 height=22 rx=6 fill=#0f172a stroke=#facc15 /><text id=\""+id+"-ct\" x=187 y=21 fill=#ffffff font-size=10.5 font-family=monospace font-weight=900 text-anchor=middle></text></g>";
-      svg.innerHTML = gr + srLines + body + sma + ll + chGrp;
+      if (s.m === "area" && typeof window.renderLeumiStyleSvg === "function") { window.renderLeumiStyleSvg(svg, pts, d.prev || pts[0].o, chg >= 0, false); } else { svg.innerHTML = gr + srLines + body + sma + ll + chGrp; }
       svg.onmousemove = svg.ontouchmove = function(ev) {
         const rc = svg.getBoundingClientRect();
         const cx0 = ev.touches ? ev.touches[0].clientX : ev.clientX;
