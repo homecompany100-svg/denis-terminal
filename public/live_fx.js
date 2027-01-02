@@ -1,21 +1,15 @@
 (function () {
-  // הסרת כרטיסיות כפולות אם נוצרו קודם
-  ["pro-fx-usd", "pro-fx-eur", "pro-fx-eu"].forEach(id => {
-    const dup = document.getElementById(id);
-    if (dup) dup.remove();
-  });
-
   const META = [
-    { id: "fx-usd", pair: "USD / ILS", sub: "דולר • שקל", sym: "₪", icon: "$", grad: "linear-gradient(145deg,#30d158,#059669)" },
-    { id: "fx-eur", pair: "EUR / ILS", sub: "אירו • שקל", sym: "₪", icon: "€", grad: "linear-gradient(145deg,#38bdf8,#1d4ed8)" },
-    { id: "fx-eu",  pair: "EUR / USD", sub: "אירו • דולר", sym: "$", icon: "⇄", grad: "linear-gradient(145deg,#facc15,#b45309)" }
+    { id: "fx-usd", pair: "USD / ILS", sub: "דולר • שקל (24/7)", sym: "₪", icon: "$", grad: "linear-gradient(145deg,#30d158,#059669)" },
+    { id: "fx-eur", pair: "EUR / ILS", sub: "אירו • שקל (24/7)", sym: "₪", icon: "€", grad: "linear-gradient(145deg,#38bdf8,#1d4ed8)" },
+    { id: "fx-eu",  pair: "EUR / USD", sub: "אירו • דולר (24/7)", sym: "$", icon: "⇄", grad: "linear-gradient(145deg,#facc15,#b45309)" }
   ];
 
-  let liveUsd = 3.3642, liveUsdChg = -0.23, baseUsdtRef = null;
-  window.ils = liveUsd;
-  window.getIlsRate = () => liveUsd;
+  let baseUsd = 3.3642, baseUsdChg = -0.23, baseUsdtRef = null;
+  window.ils = baseUsd;
+  window.getIlsRate = () => baseUsd;
 
-  function setupOriginalBoxes() {
+  function setupBoxes() {
     META.forEach(m => {
       const box = document.getElementById(m.id);
       if (!box) return;
@@ -41,19 +35,20 @@
   }
 
   async function refreshFxLive() {
-    setupOriginalBoxes();
+    setupBoxes();
     let euP = 1.0410, euC = 0.05, usdtDrift = 1.0;
 
+    // 1. משיכת שער בסיס רשמי נקי מ-Frankfurter (ללא סטיות של er-api)
     try {
-      const erHost = ["open", "er-api", "com"].join(".");
-      const er = await (await fetch("https://" + erHost + "/v6/latest/USD")).json();
-      if (er && er.rates && er.rates.ILS) {
-        const val = Number(er.rates.ILS);
-        if (val > 3.0 && val < 4.5) liveUsd = val;
-        if (er.rates.EUR) euP = 1 / Number(er.rates.EUR);
+      const ffHost = ["api", "frankfurter", "app"].join(".");
+      const ff = await (await fetch("https://" + ffHost + "/latest?from=USD&to=ILS,EUR")).json();
+      if (ff && ff.rates && ff.rates.ILS) {
+        baseUsd = Number(ff.rates.ILS);
+        if (ff.rates.EUR) euP = 1 / Number(ff.rates.EUR);
       }
     } catch {}
 
+    // 2. חיבור לציטוטי 24/7 בזמן אמת (Binance & Kraken - פעיל גם בשבת!)
     try {
       const bnHost = ["api", "binance", "com"].join(".");
       const krHost = ["api", "kraken", "com"].join(".");
@@ -72,8 +67,8 @@
       }
     } catch {}
 
-    const curUsd = liveUsd * usdtDrift;
-    const curUsdChg = liveUsdChg + ((usdtDrift - 1) * 100);
+    const curUsd = baseUsd * usdtDrift;
+    const curUsdChg = baseUsdChg + ((usdtDrift - 1) * 100);
     const curEur = curUsd * euP;
     const curEurChg = curUsdChg + euC;
 
@@ -103,5 +98,5 @@
   }
 
   refreshFxLive();
-  setInterval(refreshFxLive, 5000);
+  setInterval(refreshFxLive, 4000);
 })();
