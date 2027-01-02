@@ -47,10 +47,11 @@ body::before {
 }
 
 .tabs .tab-btn.active {
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 65%, #991b1b 100%) !important;
-  border: 1px solid #93c5fd !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45) !important;
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+  border: 1.5px solid #fef08a !important;
+  color: #090d16 !important;
+  font-weight: 900 !important;
+  box-shadow: 0 4px 18px rgba(250, 204, 21, 0.45) !important;
 }
 
 /* שורות הטבלאות */
@@ -63,3 +64,5 @@ body::before {
 .ext-tbl tbody td {
   border-color: rgba(96, 165, 250, 0.2) !important;
 }
+
+.tabs .tab-btn:hover { border-color: #facc15 !important; color: #facc15 !important; }
