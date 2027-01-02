@@ -1,20 +1,4 @@
 
-window.openStockChart = function(sym) {
-  if (typeof window.sw === "function") window.sw("arb");
-  ["view-ext", "v-sec", "v-ai", "v-gem", "v-mag7", "v-watch"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = "none";
-  });
-  const arb = document.getElementById("view-arb");
-  if (arb) arb.style.display = "flex";
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  const tArb = document.getElementById("t-arb");
-  if (tArb) tArb.classList.add("active");
-
-  window.act = sym; if (typeof window.live === "function") window.live(sym);
-  const c = document.getElementById("csvg");
-  if (c) setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
-};
 
 
 
