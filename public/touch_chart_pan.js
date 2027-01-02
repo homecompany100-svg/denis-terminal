@@ -1,5 +1,9 @@
 (function () {
   window._chartSeriesCache = window._chartSeriesCache || {};
+  const SVG_NS = "http://w3.org";
+
+  // מחיקת כל קנבס חיצוני ישן שברח למטה
+  document.querySelectorAll(".touch-cursor-canvas").forEach(el => el.remove());
 
   const origFetch = window.fetch;
   window.fetch = async function (input, init) {
@@ -11,11 +15,7 @@
         if (data && data.symbol && Array.isArray(data.pts) && data.pts.length > 1) {
           const sym = data.symbol.toUpperCase();
           const uObj = new URL(url, location.origin);
-          window._chartSeriesCache[sym] = {
-            pts: data.pts,
-            prev: Number(data.prev) || 0,
-            range: uObj.searchParams.get("range") || "1d"
-          };
+          window._chartSeriesCache[sym] = { pts: data.pts, range: uObj.searchParams.get("range") || "1d" };
         }
       }
     } catch {}
@@ -38,112 +38,105 @@
     return (range === "1d" || range === "5d") ? `${dd}/${mm}/${yyyy} • ${hh}:${mi}` : `${dd}/${mm}/${yyyy}`;
   }
 
-  // חילוץ קואורדינטות ה-X וה-Y המדויקות מתוך הקו המשורטט ב-SVG
-  function extractDrawnPoints(svg) {
-    const paths = Array.from(svg.querySelectorAll("path, polyline"));
-    let best = [];
-    for (const el of paths) {
-      if (el.getAttribute("fill") && el.getAttribute("fill") !== "none") continue;
-      const stroke = el.getAttribute("stroke") || "";
+  // איתור קו המחיר הראשי בתוך ה-SVG
+  function findMainPricePath(svg) {
+    const paths = Array.from(svg.querySelectorAll("path"));
+    let best = null, maxLen = 0;
+    for (const p of paths) {
+      if (p.closest(".pro-red-cursor")) continue;
+      const fill = p.getAttribute("fill") || "";
+      const stroke = p.getAttribute("stroke") || "";
+      if (fill && fill !== "none") continue;
       if (!stroke || stroke.includes("rgba") || stroke === "#facc15" || stroke === "#fde047") continue;
-      const raw = el.getAttribute("d") || el.getAttribute("points") || "";
-      const nums = raw.match(/-?\d+(\.\d+)?/g);
-      if (nums && nums.length >= 6) {
-        const coords = [];
-        for (let i = 0; i < nums.length - 1; i += 2) {
-          coords.push({ x: parseFloat(nums[i]), y: parseFloat(nums[i + 1]) });
-        }
-        if (coords.length > best.length) best = coords;
-      }
+      try {
+        const len = p.getTotalLength();
+        if (len > maxLen) { maxLen = len; best = p; }
+      } catch {}
     }
     return best;
   }
 
-  function drawOverlayCursor(svg, clientX) {
-    const box = svg.parentNode;
-    if (!box) return;
+  function updateMobileRedCursor(svg, clientX) {
     const rect = svg.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
-    let cvs = box.querySelector(".touch-cursor-canvas");
-    if (!cvs) {
-      cvs = document.createElement("canvas");
-      cvs.className = "touch-cursor-canvas";
-      cvs.style.cssText = "position:absolute;pointer-events:none;z-index:50";
-      box.appendChild(cvs);
-    }
-    cvs.style.left = svg.offsetLeft + "px";
-    cvs.style.top = svg.offsetTop + "px";
-    cvs.style.width = rect.width + "px";
-    cvs.style.height = rect.height + "px";
-    cvs.width = Math.round(rect.width * 2);
-    cvs.height = Math.round(rect.height * 2);
-
-    const sym = getActiveSym(svg.id);
-    const entry = window._chartSeriesCache[sym];
-    if (!entry || !entry.pts || entry.pts.length < 2) return;
-
     const vb = (svg.getAttribute("viewBox") || "0 0 720 215").split(" ").map(Number);
     const W = vb[2] || 720, H = vb[3] || 215;
-    const svgX = ((clientX - rect.left) / rect.width) * W;
+    const targetX = Math.max(0, Math.min(W, ((clientX - rect.left) / rect.width) * W));
 
-    // הצמדה מדויקת לקו המצויר בפועל ב-SVG
-    const drawn = extractDrawnPoints(svg);
-    let snapX = svgX, snapY = H / 2, ratio = 0;
+    const pathEl = findMainPricePath(svg);
+    if (!pathEl) return;
 
-    if (drawn.length >= 2) {
-      let bestIdx = 0, minDist = Infinity;
-      for (let i = 0; i < drawn.length; i++) {
-        const d = Math.abs(drawn[i].x - svgX);
-        if (d < minDist) { minDist = d; bestIdx = i; }
-      }
-      snapX = drawn[bestIdx].x;
-      snapY = drawn[bestIdx].y;
-      ratio = bestIdx / (drawn.length - 1);
-    } else {
-      const padL = 12, padR = svg.id === "lm-svg" ? 58 : 66;
-      const plotW = W - padL - padR;
-      ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
-      snapX = padL + ratio * plotW;
+    // חיפוש בינארי מהיר של הנקודה המדויקת על הקו ב-targetX
+    const totalLen = pathEl.getTotalLength();
+    let lo = 0, hi = totalLen, ptOnLine = pathEl.getPointAtLength(0);
+    const startX = pathEl.getPointAtLength(0).x;
+    const endX = pathEl.getPointAtLength(totalLen).x;
+    const clampedX = Math.max(Math.min(startX, endX), Math.min(Math.max(startX, endX), targetX));
+
+    for (let step = 0; step < 18; step++) {
+      const mid = (lo + hi) / 2;
+      ptOnLine = pathEl.getPointAtLength(mid);
+      if ((endX >= startX && ptOnLine.x < clampedX) || (endX < startX && ptOnLine.x > clampedX)) lo = mid;
+      else hi = mid;
     }
 
-    const pts = entry.pts;
-    const idx = Math.round(ratio * (pts.length - 1));
-    const pt = pts[idx] || pts.at(-1);
+    // ציור הקו והנקודה האדומה ישירות בתוך ה-SVG (לעולם לא בורח מהגרף!)
+    let g = svg.querySelector(".pro-red-cursor");
+    if (!g) {
+      g = document.createElementNS(SVG_NS, "g");
+      g.setAttribute("class", "pro-red-cursor");
+      g.setAttribute("pointer-events", "none");
 
-    const cx = (snapX / W) * cvs.width;
-    const cy = (snapY / H) * cvs.height;
+      const vLine = document.createElementNS(SVG_NS, "line");
+      vLine.setAttribute("class", "prc-line");
+      vLine.setAttribute("y1", "16");
+      vLine.setAttribute("y2", String(H - 22));
+      vLine.setAttribute("stroke", "rgba(255, 59, 48, 0.75)");
+      vLine.setAttribute("stroke-width", "1.8");
+      vLine.setAttribute("stroke-dasharray", "3,3");
 
-    const ctx = cvs.getContext("2d");
-    ctx.clearRect(0, 0, cvs.width, cvs.height);
-    ctx.save();
-    ctx.strokeStyle = "rgba(255,59,48,0.8)";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.moveTo(cx, (18 / H) * cvs.height);
-    ctx.lineTo(cx, ((H - 22) / H) * cvs.height);
-    ctx.stroke();
-    ctx.restore();
+      const halo = document.createElementNS(SVG_NS, "circle");
+      halo.setAttribute("class", "prc-halo");
+      halo.setAttribute("r", "11");
+      halo.setAttribute("fill", "rgba(255, 59, 48, 0.28)");
 
-    ctx.beginPath();
-    ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-    ctx.fillStyle = "#ff3b30"; ctx.shadowColor = "rgba(255,59,48,0.85)"; ctx.shadowBlur = 12;
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#ffffff"; ctx.shadowBlur = 0;
-    ctx.stroke();
+      const dot = document.createElementNS(SVG_NS, "circle");
+      dot.setAttribute("class", "prc-dot");
+      dot.setAttribute("r", "5.5");
+      dot.setAttribute("fill", "#ff3b30");
+      dot.setAttribute("stroke", "#ffffff");
+      dot.setAttribute("stroke-width", "2");
 
-    const fx = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
-    const isIL = /\.(TA|TASE)$/i.test(sym);
-    const dispPx = isIL ? (pt.c > 500 ? pt.c / 100 : pt.c) : pt.c;
-    const dtStr = fmtDate(pt.t, entry.range);
-    const baseC = pts[0].c || pt.c;
-    const pct = baseC ? ((pt.c / baseC - 1) * 100) : 0;
-    const up = pct >= 0;
+      g.appendChild(vLine);
+      g.appendChild(halo);
+      g.appendChild(dot);
+    }
+    svg.appendChild(g); // תמיד מעל כל השכבות בגרף
+    g.querySelector(".prc-line").setAttribute("x1", ptOnLine.x);
+    g.querySelector(".prc-line").setAttribute("x2", ptOnLine.x);
+    g.querySelector(".prc-halo").setAttribute("cx", ptOnLine.x);
+    g.querySelector(".prc-halo").setAttribute("cy", ptOnLine.y);
+    g.querySelector(".prc-dot").setAttribute("cx", ptOnLine.x);
+    g.querySelector(".prc-dot").setAttribute("cy", ptOnLine.y);
 
-    const topBar = box.querySelector(".finger-date-banner");
-    if (topBar) {
+    // עדכון פס התאריך והמחיר בראש הגרף
+    const sym = getActiveSym(svg.id);
+    const entry = window._chartSeriesCache[sym];
+    const topBar = svg.parentNode?.querySelector(".finger-date-banner");
+    if (topBar && entry && entry.pts && entry.pts.length > 1) {
+      const spanX = Math.abs(endX - startX) || 1;
+      const ratio = Math.max(0, Math.min(1, Math.abs(ptOnLine.x - startX) / spanX));
+      const idx = Math.round(ratio * (entry.pts.length - 1));
+      const pt = entry.pts[idx] || entry.pts.at(-1);
+      const fx = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
+      const isIL = /\.(TA|TASE)$/i.test(sym);
+      const dispPx = isIL ? (pt.c > 500 ? pt.c / 100 : pt.c) : pt.c;
+      const dtStr = fmtDate(pt.t, entry.range);
+      const baseC = entry.pts[0].c || pt.c;
+      const pct = baseC ? ((pt.c / baseC - 1) * 100) : 0;
+      const up = pct >= 0;
+
       const pHtml = isIL
         ? `<b style="color:#fff">₪${dispPx.toFixed(2)}</b> <small style="color:#38bdf8">($${(dispPx / fx).toFixed(2)})</small>`
         : `<b style="color:#fff">$${dispPx.toFixed(2)}</b> <small style="color:#34d399">(₪${(dispPx * fx).toFixed(2)})</small>`;
@@ -151,38 +144,38 @@
     }
   }
 
-  function handleGlobalMove(ev) {
+  function handleTouchOrMouse(ev) {
     const t = ev.touches ? ev.touches[0] : ev;
     if (!t) return;
     for (const id of ["lm-svg", "ic-svg", "csvg"]) {
       const svg = document.getElementById(id);
       if (!svg) continue;
       const r = svg.getBoundingClientRect();
-      if (r.width > 0 && t.clientX >= r.left - 10 && t.clientX <= r.right + 10 && t.clientY >= r.top - 10 && t.clientY <= r.bottom + 10) {
+      if (r.width > 0 && t.clientX >= r.left - 8 && t.clientX <= r.right + 8 && t.clientY >= r.top - 8 && t.clientY <= r.bottom + 8) {
         if (ev.cancelable) ev.preventDefault();
-        drawOverlayCursor(svg, t.clientX);
+        updateMobileRedCursor(svg, t.clientX);
         break;
       }
     }
   }
 
-  window.addEventListener("touchstart", handleGlobalMove, { capture: true, passive: false });
-  window.addEventListener("touchmove", handleGlobalMove, { capture: true, passive: false });
-  window.addEventListener("mousemove", handleGlobalMove, { capture: true });
+  window.addEventListener("touchstart", handleTouchOrMouse, { capture: true, passive: false });
+  window.addEventListener("touchmove", handleTouchOrMouse, { capture: true, passive: false });
+  window.addEventListener("mousemove", handleTouchOrMouse, { capture: true });
 
   setInterval(() => {
+    document.querySelectorAll(".touch-cursor-canvas").forEach(el => el.remove());
     ["lm-svg", "ic-svg", "csvg"].forEach(id => {
       const svg = document.getElementById(id);
       if (!svg || !svg.parentNode) return;
-      svg.parentNode.style.position = "relative";
       svg.style.touchAction = "none";
       if (!svg.parentNode.querySelector(".finger-date-banner")) {
         const b = document.createElement("div");
         b.className = "finger-date-banner";
-        b.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:#101930;border:1px solid rgba(250,204,21,0.5);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-family:monospace;font-size:.84rem;color:#e2e8f0;direction:rtl";
-        b.innerHTML = "<span>👆 החלק אצבע על הגרף לתאריך ומחיר</span><b style=\"color:#fde047\">--</b>";
+        b.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:#101930;border:1px solid rgba(255,59,48,0.45);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-family:monospace;font-size:.84rem;color:#e2e8f0;direction:rtl";
+        b.innerHTML = "<span>👆 החלק אצבע על הגרף לתאריך ומחיר</span><b style=\"color:#ff3b30\">●</b>";
         svg.parentNode.insertBefore(b, svg);
       }
     });
-  }, 400);
+  }, 450);
 })();
