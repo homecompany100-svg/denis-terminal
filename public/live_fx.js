@@ -1,3 +1,4 @@
+localStorage.removeItem("denis_exact_usd");
 (function(){
   const META=[
     {id:"fx-usd",pair:"USD / ILS",sub:"דולר • שקל (24/7)",sym:"₪",icon:"$",grad:"linear-gradient(145deg,#30d158,#059669)"},
