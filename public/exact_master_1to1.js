@@ -29,5 +29,27 @@
       
     });
   }
-  const arbBtn = document.getElementById("tab-arb"); if (arbBtn) arbBtn.innerHTML = "📊 מסוף ארביטראז׳ <span dir=\"ltr\">(Z-Score)</span>"; function fixZ(){ const b=document.getElementById("tab-arb"); if(b && !b.dataset.zOk){ b.dataset.zOk="1"; b.innerHTML="📊 מסוף ארביטראז׳ <bdi dir=ltr>(Z-Score)</bdi>"; } } mount(); fixZ(); setInterval(()=>{ mount(); fixZ(); }, 350);
+  const arbBtn = document.getElementById("tab-arb"); if (arbBtn) arbBtn.innerHTML = "📊 מסוף ארביטראז׳ <span dir=\"ltr\">(Z-Score)</span>"; function fixZ(){ const b=document.getElementById("tab-arb"); if(b && !b.dataset.zOk){ b.dataset.zOk="1"; b.innerHTML="📊 מסוף ארביטראז׳ <bdi dir=ltr>(Z-Score)</bdi>"; } } 
+  function upgradeTabIcons() {
+    const map = {
+      "tab-watch": "⭐ רשימת המעקב שלי",
+      "tab-arb":   "📊 מסוף ארביטראז׳ <bdi dir=ltr>(Z-Score)</bdi>",
+      "tab-ext":   "🌙 שווי מניות ומסחר מאוחר",
+      "tab-sec":   "🌐 11 הסקטורים (הגדולות)",
+      "tab-gem":   "🦈 Don Fin • כריש וול סטריט",
+      "tab-ai":    "🦁 אריה אלפא AI",
+      "tab-mag7":  "👑 7 הגדולות",
+      "tab-div":   "💰 מניות דיבידנד (80)"
+    };
+    Object.entries(map).forEach(([id, html]) => {
+      const btn = document.getElementById(id);
+      if (btn && !btn.dataset.iconStyled) {
+        btn.dataset.iconStyled = "1";
+        btn.innerHTML = html;
+      }
+    });
+  }
+
+  upgradeTabIcons();
+  mount(); fixZ(); setInterval(()=>{ mount(); fixZ(); }, 350);
 })();
