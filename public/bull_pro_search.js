@@ -53,12 +53,5 @@
     });
   }
 
-  setInterval(() => {
-    const bull = document.getElementById("master-bull-logo");
-    if (!bull || bull.dataset.v4 === "1") return;
-    bull.dataset.v4 = "1";
-    bull.style.cssText = "position:relative;width:78px;height:78px;flex-shrink:0;cursor:pointer;display:inline-block";
-    bull.innerHTML = `<img src="/good_bull.png?v=good" alt="דניס" style="width:78px;height:78px;border-radius:18px;border:2px solid #fde047;box-shadow:0 8px 24px rgba(250,204,21,0.55);object-fit:cover;display:block"><span style="position:absolute;bottom:-6px;left:-6px;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#fef08a,#eab308);color:#090d16;font-size:11px;font-weight:900;display:inline-flex;align-items:center;gap:3px;box-shadow:0 4px 12px rgba(0,0,0,0.9);border:1.5px solid #0f172a;pointer-events:none">🔍<span>חיפוש</span></span>`;
-    bull.onclick = openBullSearchModal;
-  }, 300);
+  setInterval(() => { const bull = document.getElementById("master-bull-logo"); if (bull && !bull.onclick) bull.onclick = openBullSearchModal; }, 400);
 })();
