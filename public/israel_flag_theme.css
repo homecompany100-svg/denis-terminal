@@ -1,42 +1,42 @@
-/* Luxury Israeli Private Banking Skin — Royal Sapphire, Platinum & Subtle Star of David */
+/* Luxury Israeli Flag Skin with Waving Silk Ribbons, Sapphire Glass & 3D Bevel */
 body.il-market-active {
   background:
-    radial-gradient(circle at 82% 14%, rgba(37, 99, 235, 0.36) 0%, transparent 48%),
-    radial-gradient(circle at 18% 85%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
-    linear-gradient(160deg, #091d4a 0%, #06112b 52%, #030814 100%) !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 360 180'%3E%3Cdefs%3E%3ClinearGradient id='r1' x1='0' y1='0' x2='1' y2='0.4'%3E%3Cstop offset='0%25' stop-color='%23dbeafe'/%3E%3Cstop offset='50%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%2393c5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-20,65 Q70,10 165,45 T350,20 L350,105 Q255,130 165,95 T-20,145 Z' fill='url(%23r1)' opacity='0.92'/%3E%3Cpath d='M-20,76 Q70,21 165,56 T350,31' fill='none' stroke='%230038b8' stroke-width='9'/%3E%3Cpath d='M-20,126 Q70,71 165,106 T350,81' fill='none' stroke='%230038b8' stroke-width='9'/%3E%3Cg transform='translate(105,72) rotate(-14)' stroke='%230038b8' stroke-width='2.4' fill='none'%3E%3Cpolygon points='0,-16 14,9 -14,9'/%3E%3Cpolygon points='0,16 14,-9 -14,-9'/%3E%3C/g%3E%3C/svg%3E") no-repeat top left / 310px 155px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 260 220'%3E%3Cpath d='M280,25 Q160,65 85,40 T-10,95 L-10,175 Q85,125 160,150 T280,105 Z' fill='%23e2e8f0' opacity='0.85'/%3E%3Cpath d='M280,38 Q160,78 85,53 T-10,108' fill='none' stroke='%230038b8' stroke-width='8'/%3E%3Cpath d='M280,88 Q160,128 85,103 T-10,158' fill='none' stroke='%230038b8' stroke-width='8'/%3E%3Cg transform='translate(145,86) rotate(12)' stroke='%230038b8' stroke-width='2.2' fill='none'%3E%3Cpolygon points='0,-15 13,8 -13,8'/%3E%3Cpolygon points='0,15 13,-8 -13,-8'/%3E%3C/g%3E%3C/svg%3E") no-repeat right 24% / 230px 195px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 260 180'%3E%3Cpath d='M-15,90 Q85,35 175,65 T275,30 L275,115 Q175,150 85,120 T-15,170 Z' fill='%23dbeafe' opacity='0.78'/%3E%3Cpath d='M-15,102 Q85,47 175,77 T275,42' fill='none' stroke='%230038b8' stroke-width='7'/%3E%3Cpath d='M-15,148 Q85,93 175,123 T275,88' fill='none' stroke='%230038b8' stroke-width='7'/%3E%3Cg transform='translate(75,105) rotate(-12)' stroke='%230038b8' stroke-width='2' fill='none'%3E%3Cpolygon points='0,-13 11,7 -11,7'/%3E%3Cpolygon points='0,13 11,-7 -11,-7'/%3E%3C/g%3E%3C/svg%3E") no-repeat bottom left / 240px 165px,
+    radial-gradient(circle at 25% 15%, rgba(56, 189, 248, 0.25) 0%, transparent 45%),
+    radial-gradient(circle at 80% 45%, rgba(29, 78, 216, 0.35) 0%, transparent 50%),
+    linear-gradient(165deg, #0c2254 0%, #081738 48%, #040b1d 100%) !important;
   background-attachment: fixed !important;
 }
 
 body.il-market-active header#exact-header {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 120 120'%3E%3Cpolygon points='60,16 98,82 22,82' fill='none' stroke='rgba(125,211,252,0.16)' stroke-width='2.5'/%3E%3Cpolygon points='60,104 98,38 22,38' fill='none' stroke='rgba(255,255,255,0.14)' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat 12% 50% / 108px 108px,
-    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.24), transparent 65%),
-    linear-gradient(180deg, rgba(16, 42, 99, 0.95) 0%, rgba(8, 20, 48, 0.98) 100%) !important;
-  border: 1.5px solid rgba(125, 211, 252, 0.65) !important;
-  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.88), 0 0 36px rgba(37, 99, 235, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    radial-gradient(circle at 50% 0%, rgba(125, 211, 252, 0.25), transparent 62%),
+    linear-gradient(180deg, rgba(18, 43, 94, 0.90) 0%, rgba(9, 21, 50, 0.94) 100%) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1.5px solid rgba(147, 197, 253, 0.55) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1.5px 1px rgba(255, 255, 255, 0.38) !important;
+}
+
+body.il-market-active .tabs {
+  background: rgba(9, 20, 46, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 1.5px solid rgba(147, 197, 253, 0.35) !important;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
 }
 
 body.il-market-active .tabs .tab-btn {
-  background: linear-gradient(180deg, rgba(17, 36, 78, 0.94) 0%, rgba(9, 19, 43, 0.98) 100%) !important;
-  border: 1px solid rgba(147, 197, 253, 0.22) !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  background: linear-gradient(180deg, rgba(22, 46, 98, 0.94) 0%, rgba(10, 22, 52, 0.98) 100%) !important;
+  border: 1px solid rgba(147, 197, 253, 0.28) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
 }
 
 body.il-market-active .tabs .tab-btn:hover,
 body.il-market-active .tabs .tab-btn.active {
-  background:
-    radial-gradient(circle at 50% 0%, rgba(125, 211, 252, 0.32), transparent 70%),
-    linear-gradient(135deg, #0038b8 0%, #1d4ed8 55%, #0f2964 100%) !important;
-  border: 1.5px solid #fde047 !important;
-  box-shadow: 0 0 26px rgba(56, 189, 248, 0.62), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
-  color: #ffffff !important;
-}
-
-body.il-market-active #israel-tase-panel {
-  background: rgba(9, 21, 48, 0.88) !important;
-  backdrop-filter: blur(14px) !important;
-  border: 1.5px solid rgba(125, 211, 252, 0.38) !important;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85) !important;
+  background: linear-gradient(135deg, #0038b8 0%, #0284c7 60%, #0f2964 100%) !important;
+  border: 1.5px solid #ffffff !important;
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
 }
 
 body.il-market-active #idx-bar, body.il-market-active .idx-row,
