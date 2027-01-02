@@ -1,7 +1,7 @@
 (function(){
   const TFS=[{lbl:"1D",r:"1d",i:"5m"},{lbl:"1W",r:"5d",i:"15m"},{lbl:"1M",r:"1mo",i:"1h"},{lbl:"3M",r:"3mo",i:"1d"},{lbl:"1Y",r:"1y",i:"1d"},{lbl:"5Y",r:"5y",i:"1wk"},{lbl:"MAX",r:"max",i:"1mo"}];
   const MODES=[{id:"candles",lbl:"🕯️ נרות"},{id:"area",lbl:"📈 קו"},{id:"bars",lbl:"📊 עמודות"},{id:"ha",lbl:"🔥 Heikin"}];
-  const st={csvg:{r:"1d",i:"5m",m:"candles",sma:true},"ic-svg":{r:"1d",i:"5m",m:"candles",sma:true}};
+  const st={csvg:{r:"1d",i:"5m",m:"area",sma:true},"ic-svg":{r:"1d",i:"5m",m:"area",sma:true}};
   const bSt=(a,b)=>"background:"+(a?"#2c2c2e":"transparent")+";color:"+(a?"#fff":"#8e8e93")+";border:1px solid "+(a?b:"transparent")+";padding:4px 8px;border-radius:7px;font-family:monospace;font-weight:800;font-size:.73rem;cursor:pointer";
   function bar(svgId,barId){
     const svg=document.getElementById(svgId);
@@ -64,7 +64,7 @@ const chg=tfChg,clr=tfClr;
       const srLines = "<line x1=65 y1="+resY+" x2=705 y2="+resY+" stroke=#ff453a stroke-dasharray=2,4 opacity=0.65 /><text x=700 y="+(resY-4)+" fill=#ff453a font-size=9.5 font-family=monospace text-anchor=end>התנגדות $"+mx.toFixed(2)+"</text>" +
                       "<line x1=65 y1="+supY+" x2=705 y2="+supY+" stroke=#30d158 stroke-dasharray=2,4 opacity=0.65 /><text x=700 y="+(supY-4)+" fill=#30d158 font-size=9.5 font-family=monospace text-anchor=end>תמיכה $"+mn.toFixed(2)+"</text>";
       const chGrp = "<g id=\""+id+"-ch\" style=\"display:none\"><line id=\""+id+"-cx\" y1=20 y2=190 stroke=#facc15 stroke-dasharray=3 /><line id=\""+id+"-cy\" x1=65 x2=705 stroke=#facc15 stroke-dasharray=3 /><rect x=72 y=6 width=230 height=22 rx=6 fill=#0f172a stroke=#facc15 /><text id=\""+id+"-ct\" x=187 y=21 fill=#ffffff font-size=10.5 font-family=monospace font-weight=900 text-anchor=middle></text></g>";
-      if (s.m === "area" && typeof window.renderLeumiStyleSvg === "function") { window.renderLeumiStyleSvg(svg, pts, d.prev || pts[0].o, chg >= 0, false); } else { svg.innerHTML = gr + srLines + body + sma + ll + chGrp; }
+      if (s.m === "area" && typeof window.renderLeumiStyleSvg === "function") { window.renderLeumiStyleSvg(svg, pts, d.prev || pts[0].o, chg >= 0, false); } else { if(s.m==="area"&&window.renderLeumiStyleSvg){window.renderLeumiStyleSvg(svg,pts,d.prev||pts[0].o,chg>=0,false);}else{svg.innerHTML=gr+body+sma+ll;} }
       svg.onmousemove = svg.ontouchmove = function(ev) {
         const rc = svg.getBoundingClientRect();
         const cx0 = ev.touches ? ev.touches[0].clientX : ev.clientX;
