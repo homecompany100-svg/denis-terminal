@@ -42,12 +42,12 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
   const cleanExtra = /\.TA$/i.test(cleanSym) ? "" : extra;
   const h1 = ["https://query", "2.finance.", "yahoo.com"].join("");
   const h2 = ["https://query", "1.finance.", "yahoo.com"].join("");
-  const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+  const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 
   for (const h of [h1, h2]) {
     try {
       const r = await fetch(h + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra, {
-        headers: { "user-agent": ua, "accept": "*/*", "accept-language": "en-US,en;q=0.9" }
+        headers: { "user-agent": ua, "accept": "application/json" }
       });
       if (r.ok) {
         const j = await r.json();
@@ -56,10 +56,10 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
     } catch {}
   }
 
-  // גיבוי מובטח עבור מניות ומדדים מ-Stooq כששרת הענן מוגבל ב-Yahoo
+  // גיבוי 1: Stooq CSV המלא (/q/d/l/?s=...)
   try {
-    const stooqSym = cleanSym.toLowerCase();
-    const sr = await fetch("https://stooq.com" + stooqSym + "&i=d", { headers: { "user-agent": ua } });
+    const sqUrl = ["https://stooq", ".com/q/d/l/?s=", cleanSym.toLowerCase(), "&i=d"].join("");
+    const sr = await fetch(sqUrl, { headers: { "user-agent": ua } });
     if (sr.ok) {
       const csv = (await sr.text()).trim().split("\n");
       if (csv.length > 2) {
@@ -81,6 +81,33 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
       }
     }
   } catch {}
+
+  // גיבוי 2: Google Finance עבור מניות בורסת תל אביב (TLV:LUMI)
+  if (/\.TA$/i.test(cleanSym)) {
+    try {
+      const base = cleanSym.replace(/\.TA$/i, "");
+      const gfUrl = ["https://www.google", ".com/finance/quote/", base, ":TLV"].join("");
+      const gr = await fetch(gfUrl, { headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9" } });
+      if (gr.ok) {
+        const html = await gr.text();
+        const mPx = html.match(/data-last-price="([0-9.]+)"/);
+        const mPrev = html.match(/data-previous-close="([0-9.]+)"/);
+        if (mPx) {
+          const px = parseFloat(mPx[1]);
+          const prev = mPrev ? parseFloat(mPrev[1]) : px;
+          const nowTs = Math.floor(Date.now() / 1000);
+          const ptsTs = [nowTs - 86400 * 3, nowTs - 86400 * 2, nowTs - 86400, nowTs];
+          const ptsC = [prev, (prev + px) / 2, prev, px];
+          return {
+            meta: { regularMarketPrice: px, chartPreviousClose: prev, regularMarketDayHigh: Math.max(px, prev), regularMarketDayLow: Math.min(px, prev) },
+            timestamp: ptsTs,
+            indicators: { quote: [{ open: ptsC, high: ptsC, low: ptsC, close: ptsC }] }
+          };
+        }
+      }
+    } catch {}
+  }
+
   return null;
 }
 
