@@ -21,7 +21,7 @@ const HE_TO_TASE = {"לאומי":"LUMI.TA","פועלים":"POLI.TA","דיסקו�
   const FLAG = `<svg viewBox="0 0 36 24" width="22" height="15" style="border-radius:3px"><rect width="36" height="24" fill="#fff"/><rect y="3" width="36" height="3.2" fill="#0038b8"/><rect y="17.8" width="36" height="3.2" fill="#0038b8"/><polygon points="18,7.2 21.8,14 14.2,14" fill="none" stroke="#0038b8" stroke-width="1.4"/><polygon points="18,16.8 21.8,10 14.2,10" fill="none" stroke="#0038b8" stroke-width="1.4"/></svg>`;
 
   function getILList() {
-    try { const r = localStorage.getItem("denis_watchlist_il"); if (r !== null) return JSON.parse(r) || []; } catch {}
+    try { const r = localStorage.getItem("denis_watchlist_il"); if (r !== null) { const arr = (JSON.parse(r) || []).filter(x => /^[A-Z0-9.-]+\.TA$/.test(x)); return arr; } } catch {}
     localStorage.setItem("denis_watchlist_il", "[]");
     return [];
   }
