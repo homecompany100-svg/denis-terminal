@@ -26,7 +26,7 @@ async function fetchTrueLive247(sym) {
     pts = (res1d.timestamp||[]).map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number" && x.c > 0);
   } catch {}
 
-  if (!pts.length && resDaily.timestamp) { const dq = resDaily.indicators.quote[0]; pts = resDaily.timestamp.map((t,i)=>({t,o:dq.open[i],h:dq.high[i],l:dq.low[i],c:dq.close[i]})).filter(x=>typeof x.c==="number" && x.c > 0); }
+  if (pts.length < 3 && resDaily.timestamp) { const dq = resDaily.indicators.quote[0]; pts = resDaily.timestamp.map((t,i)=>({t,o:dq.open[i],h:dq.high[i],l:dq.low[i],c:dq.close[i]})).filter(x=>typeof x.c==="number" && x.c > 0); }
   return { m: md, pts, livePx, regPx, prevPx };
 }
 
