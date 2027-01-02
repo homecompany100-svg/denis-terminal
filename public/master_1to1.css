@@ -168,5 +168,8 @@ body {
   border: 1px solid rgba(250, 204, 21, 0.28) !important;
 }
 
-#idx-bar > div, .idx-row > div, .idx { padding-top: 26px !important; padding-bottom: 10px !important; }
+
 #idx-bar > div > *, .idx-row > div > *, .idx > * { position: relative; z-index: 2; }
+
+.idx-dyn-wave { display: none !important; }
+#idx-bar > div, .idx-row > div, .idx { padding-top: 12px !important; }
