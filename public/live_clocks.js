@@ -1,5 +1,6 @@
 (function () {
   const DAYS_HE = ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "יום שבת"];
+  let built = false;
 
   function updateClocks() {
     const clk = document.getElementById("clk");
@@ -16,28 +17,30 @@
     const ilTime = ilDate.toTimeString().slice(0, 8);
     const nyTime = nyDate.toTimeString().slice(0, 8);
 
-    // חישוב סטטוס המסחר בוול סטריט (שעון ניו יורק)
     const nyDay = nyDate.getDay();
     const nyMins = nyDate.getHours() * 60 + nyDate.getMinutes();
-    let mktBadge = "";
-    if (nyDay === 0 || nyDay === 6) {
-      mktBadge = `<span style="color:#fb7185">🔴 סגור (סופ״ש)</span>`;
-    } else if (nyMins >= 570 && nyMins < 960) {
-      mktBadge = `<span style="color:#30d158">🟢 מסחר רגיל</span>`;
-    } else if (nyMins >= 240 && nyMins < 570) {
-      mktBadge = `<span style="color:#facc15">🌅 טרום-מסחר</span>`;
-    } else if (nyMins >= 960 && nyMins < 1200) {
-      mktBadge = `<span style="color:#38bdf8">🌙 מסחר מאוחר</span>`;
-    } else {
-      mktBadge = `<span style="color:#a855f7">🌐 מסחר לילה 24H</span>`;
+    let mktTxt = "🌐 מסחר לילה 24H", mktCol = "#a855f7";
+    if (nyDay === 0 || nyDay === 6) { mktTxt = "🔴 סגור (סופ״ש)"; mktCol = "#fb7185"; }
+    else if (nyMins >= 570 && nyMins < 960) { mktTxt = "🟢 מסחר רגיל"; mktCol = "#30d158"; }
+    else if (nyMins >= 240 && nyMins < 570) { mktTxt = "🌅 טרום-מסחר"; mktCol = "#facc15"; }
+    else if (nyMins >= 960 && nyMins < 1200) { mktTxt = "🌙 מסחר מאוחר"; mktCol = "#38bdf8"; }
+
+    if (!built || !document.getElementById("clk-il-t")) {
+      clk.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:#111622;border:1px solid #263044;padding:6px 11px;border-radius:12px;font-size:.76rem;font-weight:800;color:#ffffff";
+      clk.innerHTML = `
+        <span>🇮🇱 <span id="clk-il-d"></span> • <b id="clk-il-t" style="font-family:monospace;color:#30d158;direction:ltr;display:inline-block;min-width:62px"></b></span>
+        <span style="color:#475569">|</span>
+        <span>🇺🇸 Wall St: <b id="clk-ny-t" style="font-family:monospace;color:#38bdf8;direction:ltr;display:inline-block;min-width:62px"></b> (<span id="clk-mkt"></span>)</span>
+      `;
+      built = true;
     }
 
-    clk.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:#111622;border:1px solid #263044;padding:6px 11px;border-radius:12px;font-size:.76rem;font-weight:800;color:#ffffff";
-    clk.innerHTML = `
-      <span>🇮🇱 ${dayName}, ${dd}/${mm}/${yyyy} • <b style="font-family:monospace;color:#30d158;direction:ltr">${ilTime}</b></span>
-      <span style="color:#475569">|</span>
-      <span>🇺🇸 Wall St: <b style="font-family:monospace;color:#38bdf8;direction:ltr">${nyTime}</b> (${mktBadge})</span>
-    `;
+    document.getElementById("clk-il-d").textContent = dayName + ", " + dd + "/" + mm + "/" + yyyy;
+    document.getElementById("clk-il-t").textContent = ilTime;
+    document.getElementById("clk-ny-t").textContent = nyTime;
+    const mEl = document.getElementById("clk-mkt");
+    mEl.textContent = mktTxt;
+    mEl.style.color = mktCol;
   }
 
   updateClocks();
