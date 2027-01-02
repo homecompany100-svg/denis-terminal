@@ -10,6 +10,18 @@ const TYPES = {".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-
 const Y = ["https://query1","finance","yahoo","com"].join(".");
 let cache = { at: 0, data: null };
 
+
+async function fetchTrueLive247(sym) {
+  const res0 = await fetchSym(sym, "1d", "1m", "&includePrePost=true");
+  const m = res0.meta, q = res0.indicators.quote[0];
+  const pts = (res0.timestamp||[]).map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number");
+  const lastCandlePx = pts.length ? pts.at(-1).c : 0;
+  let extPx = m.overnightMarketPrice || m.postMarketPrice || m.preMarketPrice || lastCandlePx || m.regularMarketPrice || 0;
+  const regPx = m.regularMarketPrice || extPx;
+  const prevPx = m.chartPreviousClose || regPx;
+  return { m, pts, livePx: extPx, regPx, prevPx };
+}
+
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
   const r = await fetch(Y + "/v8/finance/chart/" + sym + "?interval=" + interval + "&range=" + range + extra, {headers:{"user-agent":"Mozilla/5.0"}});
   return (await r.json()).chart.result[0];
@@ -82,18 +94,25 @@ createServer(async (req, res) => {
     }
     if (u.pathname === "/api/live") {
       const sym = (u.searchParams.get("symbol")||"NVDA").toUpperCase();
-      const rng = u.searchParams.get("range") || "1d"; const itv = u.searchParams.get("interval") || "5m"; const res0 = await fetchSym(sym, rng, itv);
+      const rng = u.searchParams.get("range") || "1d"; const itv = u.searchParams.get("interval") || "5m";
+      if (rng === "1d") {
+        const { m, pts, livePx, regPx, prevPx } = await fetchTrueLive247(sym);
+        return send(200, JSON.stringify({symbol:sym, price:livePx, regPrice:regPx, prev:prevPx, high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
+      }
+      const res0 = await fetchSym(sym, rng, itv, "&includePrePost=true");
       const m = res0.meta, q = res0.indicators.quote[0];
-      const pts = (res0.timestamp||[]).map((t,i)=>({o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number");
-      const livePx = (rng === "1d" && pts.length) ? pts.at(-1).c : (m.postMarketPrice || m.preMarketPrice || m.regularMarketPrice); return send(200, JSON.stringify({symbol:sym, price:livePx, regPrice:m.regularMarketPrice, prev:m.chartPreviousClose, high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
+      const pts = (res0.timestamp||[]).map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number");
+      return send(200, JSON.stringify({symbol:sym, price:m.regularMarketPrice, regPrice:m.regularMarketPrice, prev:m.chartPreviousClose, high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
     }
     if (u.pathname === "/api/extended") {
-      const syms = ["NVDA", ...PAIRS.map(p=>p.symbol)];
+      const extraSyms = (u.searchParams.get("symbols")||"").split(",").filter(Boolean);
+      const syms = Array.from(new Set(["NVDA", ...PAIRS.map(p=>p.symbol), ...extraSyms]));
       const ny = new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));
       const mins = ny.getHours()*60+ny.getMinutes(), open = ny.getDay()>=1 && ny.getDay()<=5 && mins>=570 && mins<960;
       const data = await Promise.all(syms.map(async sym => {
-        const m = (await fetchSym(sym,"1d","1m","&includePrePost=true")).meta;
-        return {symbol:sym, state:open?"REGULAR":(m.marketState||"CLOSED"), price:m.regularMarketPrice||0, prev:m.chartPreviousClose||0, high:m.regularMarketDayHigh||0, low:m.regularMarketDayLow||0, vol:m.regularMarketVolume||0, pre:m.preMarketPrice||null, preChg:m.preMarketChangePercent||0, post:m.postMarketPrice||null, postChg:m.postMarketChangePercent||0};
+        const { m, livePx, regPx, prevPx } = await fetchTrueLive247(sym);
+        const extDiffPct = regPx ? ((livePx / regPx - 1) * 100) : 0;
+        return {symbol:sym, state:open?"REGULAR":"24H_EXTENDED", price:livePx, regPrice:regPx, prev:prevPx, high:m.regularMarketDayHigh||livePx, low:m.regularMarketDayLow||livePx, vol:m.regularMarketVolume||0, pre:livePx, preChg:extDiffPct, post:livePx, postChg:extDiffPct};
       }));
       return send(200, JSON.stringify(data));
     }
