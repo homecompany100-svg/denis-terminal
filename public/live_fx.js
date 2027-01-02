@@ -2,22 +2,52 @@
   localStorage.removeItem("denis_fx_base");
   localStorage.removeItem("denis_manual_usd_ils");
 
-  const META = {
-    "fx-usd": { pair: "USD / ILS", sub: "דולר • שקל (חי 24/7)", sym: "₪", icon: "$", grad: "linear-gradient(145deg,#30d158,#059669)" },
-    "fx-eur": { pair: "EUR / ILS", sub: "אירו • שקל (חי 24/7)", sym: "₪", icon: "€", grad: "linear-gradient(145deg,#38bdf8,#1d4ed8)" },
-    "fx-eu":  { pair: "EUR / USD", sub: "אירו • דולר (חי 24/7)", sym: "$", icon: "⇄", grad: "linear-gradient(145deg,#facc15,#b45309)" }
-  };
+  const META = [
+    { oldId: "fx-usd", newId: "pro-fx-usd", pair: "USD / ILS", sub: "דולר • שקל", sym: "₪", icon: "$", grad: "linear-gradient(145deg,#30d158,#059669)" },
+    { oldId: "fx-eur", newId: "pro-fx-eur", pair: "EUR / ILS", sub: "אירו • שקל", sym: "₪", icon: "€", grad: "linear-gradient(145deg,#38bdf8,#1d4ed8)" },
+    { oldId: "fx-eu",  newId: "pro-fx-eu",  pair: "EUR / USD", sub: "אירו • דולר", sym: "$", icon: "⇄", grad: "linear-gradient(145deg,#facc15,#b45309)" }
+  ];
 
   let liveUsd = 3.3642, liveUsdChg = -0.23, baseUsdtRef = null;
   window.ils = liveUsd;
   window.getIlsRate = () => liveUsd;
 
+  function ensureCards() {
+    META.forEach(m => {
+      const oldEl = document.getElementById(m.oldId);
+      if (!oldEl) return;
+      oldEl.style.display = "none";
+
+      if (!document.getElementById(m.newId)) {
+        const card = document.createElement("div");
+        card.id = m.newId;
+        card.style.cssText = "background:linear-gradient(145deg,#161922,#0b0e14);border:1.5px solid rgba(48,209,88,0.4);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.6)";
+        card.innerHTML = `
+          <div style="width:32px;height:32px;border-radius:10px;background:${m.grad};color:#fff;display:grid;place-items:center;font-weight:900;font-size:1rem;flex-shrink:0">${m.icon}</div>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <b style="color:#ffffff;font-family:monospace;font-size:.82rem">${m.pair}</b>
+              <span id="${m.newId}-chg" style="padding:1px 6px;border-radius:6px;font-family:monospace;font-size:.7rem;font-weight:900;direction:ltr;unicode-bidi:isolate"></span>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:6px">
+              <b id="${m.newId}-px" style="color:#ffffff;font-family:monospace;font-size:1.02rem;direction:ltr"></b>
+              <small style="color:#64748b;font-size:.66rem">${m.sub}</small>
+            </div>
+          </div>
+        `;
+        card.onclick = refreshFxLive;
+        oldEl.parentNode.insertBefore(card, oldEl);
+      }
+    });
+  }
+
   async function refreshFxLive() {
+    ensureCards();
     let euP = 1.0410, euC = 0.05, usdtDrift = 1.0;
 
     try {
       const erHost = ["open", "er-api", "com"].join(".");
-      const er = await (await fetch("https://" + erHost + "/v6/latest/USD?t=" + Date.now())).json();
+      const er = await (await fetch("https://" + erHost + "/v6/latest/USD")).json();
       if (er && er.rates && er.rates.ILS) {
         const val = Number(er.rates.ILS);
         if (val > 3.0 && val < 4.5) liveUsd = val;
@@ -51,40 +81,28 @@
     window.ils = curUsd;
     try { if (typeof ils !== "undefined") ils = curUsd; } catch {}
 
-    const mapData = {
-      "fx-usd": { price: curUsd, changePct: curUsdChg },
-      "fx-eur": { price: curEur, changePct: curEurChg },
-      "fx-eu":  { price: euP, changePct: euC }
+    const vals = {
+      "pro-fx-usd": { sym: "₪", p: curUsd, c: curUsdChg },
+      "pro-fx-eur": { sym: "₪", p: curEur, c: curEurChg },
+      "pro-fx-eu":  { sym: "$", p: euP,    c: euC }
     };
 
-    Object.entries(mapData).forEach(([id, obj]) => {
-      const el = document.getElementById(id);
-      if (!el || !obj.price) return;
-      const m = META[id];
-      const p = Number(obj.price), c = Number(obj.changePct), up = c >= 0;
-      const clr = up ? "#30d158" : "#ff453a";
-      const bgBadge = up ? "rgba(48,209,88,0.16)" : "rgba(255,69,58,0.16)";
-      const sign = (up ? "▲ +" : "▼ ") + c.toFixed(2) + "%";
+    Object.entries(vals).forEach(([id, v]) => {
+      const card = document.getElementById(id);
+      const pxEl = document.getElementById(id + "-px");
+      const chgEl = document.getElementById(id + "-chg");
+      if (!card || !pxEl || !chgEl) return;
 
-      el.onclick = refreshFxLive;
-      el.title = "לחץ לרענון מיידי";
-      el.style.cssText = "background:linear-gradient(145deg,#161922,#0b0e14);border:1.5px solid " + (up ? "rgba(48,209,88,0.4)" : "rgba(255,69,58,0.4)") + ";border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.6)";
-      el.innerHTML = `
-        <div style="width:32px;height:32px;border-radius:10px;background:${m.grad};color:#fff;display:grid;place-items:center;font-weight:900;font-size:1rem;flex-shrink:0">${m.icon}</div>
-        <div style="display:flex;flex-direction:column;gap:2px">
-          <div style="display:flex;align-items:center;gap:6px">
-            <b style="color:#ffffff;font-family:monospace;font-size:.82rem">${m.pair}</b>
-            <span style="background:${bgBadge};color:${clr};padding:1px 6px;border-radius:6px;font-family:monospace;font-size:.7rem;font-weight:900;direction:ltr;unicode-bidi:isolate">${sign}</span>
-          </div>
-          <div style="display:flex;align-items:baseline;gap:6px">
-            <b style="color:#ffffff;font-family:monospace;font-size:1.02rem;direction:ltr">${m.sym}${p.toFixed(4)}</b>
-            <small style="color:#64748b;font-size:.66rem">${m.sub}</small>
-          </div>
-        </div>
-      `;
+      const up = v.c >= 0;
+      const clr = up ? "#30d158" : "#ff453a";
+      card.style.borderColor = up ? "rgba(48,209,88,0.4)" : "rgba(255,69,58,0.4)";
+      pxEl.textContent = v.sym + v.p.toFixed(4);
+      chgEl.textContent = (up ? "▲ +" : "▼ ") + v.c.toFixed(2) + "%";
+      chgEl.style.color = clr;
+      chgEl.style.background = up ? "rgba(48,209,88,0.16)" : "rgba(255,69,58,0.16)";
     });
   }
 
   refreshFxLive();
-  setInterval(refreshFxLive, 4000);
+  setInterval(refreshFxLive, 5000);
 })();
