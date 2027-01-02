@@ -26,9 +26,16 @@
     </svg>`;
   }
 
-  async function updateWallStCurve() {
+  let lastMode = "";
+
+  async function updateTopBarIndexCurve(force) {
     const bar = document.getElementById("world-clock-bar");
     if (!bar) return;
+
+    const isIL = document.body.classList.contains("il-market-active");
+    const mode = isIL ? "IL" : "US";
+    if (!force && bar.dataset.busy === "1") return;
+    bar.dataset.busy = "1";
 
     let slot = document.getElementById("ws-bar-spark-slot");
     if (!slot) {
@@ -39,11 +46,13 @@
     }
 
     try {
-      let res = await (await fetch(`/api/live?symbol=${encodeURIComponent("^GSPC")}&range=1d&interval=5m&t=${Date.now()}`)).json();
-      if (!res || !res.pts || res.pts.length < 3) {
+      const targetSym = isIL ? "TA35.TA" : "^GSPC";
+      const label = isIL ? "ת״א 35" : "S&P 500";
+      let res = await (await fetch(`/api/live?symbol=${encodeURIComponent(targetSym)}&range=1d&interval=5m&t=${Date.now()}`)).json();
+      if (!isIL && (!res || !res.pts || res.pts.length < 3)) {
         res = await (await fetch(`/api/live?symbol=SPY&range=1d&interval=5m&t=${Date.now()}`)).json();
       }
-      if (!res || !res.pts || res.pts.length < 3) return;
+      if (!res || !res.pts || res.pts.length < 2) return;
 
       const pts = res.pts;
       const lastPrice = Number(res.price) || pts.at(-1).c;
@@ -56,12 +65,18 @@
       const arrow = isUp ? "▲ +" : "▼ ";
 
       slot.innerHTML = `
-        <span style="background:${bg};color:${col};padding:1px 6px;border-radius:6px;font-family:monospace;font-size:.7rem;font-weight:900;direction:ltr;unicode-bidi:isolate">S&P 500 ${arrow}${pct.toFixed(2)}%</span>
+        <span style="background:${bg};color:${col};padding:2px 7px;border-radius:6px;font-family:monospace;font-size:.72rem;font-weight:900;direction:ltr;unicode-bidi:isolate">${label} ${arrow}${pct.toFixed(2)}%</span>
         ${buildSpark(pts, prevClose, isUp)}
       `;
-    } catch {}
+    } catch {} finally {
+      bar.dataset.busy = "0";
+    }
   }
 
-  updateWallStCurve();
-  setInterval(updateWallStCurve, 15000);
+  updateTopBarIndexCurve(true);
+  setInterval(() => updateTopBarIndexCurve(false), 15000);
+  setInterval(() => {
+    const cur = document.body.classList.contains("il-market-active") ? "IL" : "US";
+    if (cur !== lastMode) { lastMode = cur; updateTopBarIndexCurve(true); }
+  }, 300);
 })();
