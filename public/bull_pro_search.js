@@ -44,7 +44,7 @@
       document.getElementById("bs-in").oninput = e => renderRes(e.target.value);
       md.querySelectorAll(".bf").forEach(b => b.onclick = () => { mFlt = b.dataset.m; md.querySelectorAll(".bf").forEach(x => { const a = x.dataset.m === mFlt; x.style.borderColor = a ? "#fde047" : "#334155"; x.style.background = a ? "#1e3a8a" : "#0f172a"; }); renderRes(document.getElementById("bs-in").value); });
     }
-    md.style.display = "flex"; document.getElementById("bs-in").value = ""; renderRes(""); setTimeout(() => document.getElementById("bs-in").focus(), 60);
+    const isILNow = document.body.classList.contains("il-market-active"); mFlt = isILNow ? "IL" : "US"; md.querySelectorAll(".bf").forEach(x => { const a = x.dataset.m === mFlt; x.style.borderColor = a ? "#fde047" : "#334155"; x.style.background = a ? "#1e3a8a" : "#0f172a"; }); md.style.display = "flex"; document.getElementById("bs-in").value = ""; renderRes(""); setTimeout(() => document.getElementById("bs-in").focus(), 60);
   };
   setInterval(() => { const el = document.getElementById("master-bull-logo"); if (el && !el.dataset.ok) { el.dataset.ok = "1"; el.style.cursor = "pointer"; el.onclick = e => { e.preventDefault(); e.stopPropagation(); window.openBullSearchModal(); }; } }, 350);
 })();
