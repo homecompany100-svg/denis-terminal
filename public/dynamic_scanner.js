@@ -1,18 +1,37 @@
 (function () {
-  const PEERS = ["NVDA", "AMD", "AVGO", "TSM", "ASML", "MSFT", "META", "GOOGL", "QQQ", "SOXX", "SMH"];
+  const SECTORS = {
+    tech: { label: "טכנולוגיה ושבבים", syms: ["NVDA","AMD","AVGO","TSM","ASML","MSFT","AAPL","QCOM","TXN","CRM","QQQ"] },
+    utils: { label: "תשתיות ומים", syms: ["AWR","SJW","CWT","NEE","NWN","BKH","SO","DUK","AEP","XLU"] },
+    cons: { label: "צריכה ומזון", syms: ["KO","PEP","PG","WMT","COST","CL","KMB","TGT","MCD","MO","HRL","SYY","XLP"] },
+    health: { label: "בריאות ופארמה", syms: ["JNJ","ABBV","UNH","AMGN","MDT","BDX","LLY","PFE","MRK","XLV"] },
+    fin: { label: "פיננסים ובנקים", syms: ["JPM","BLK","V","MA","SPGI","AFL","CINF","TROW","BEN","CBSH","XLF"] },
+    energy: { label: "אנרגיה", syms: ["XOM","CVX","COP","SLB","EOG","OXY","MPC","PSX","XLE"] },
+    ind: { label: "תעשייה וביטחון", syms: ["CAT","DE","LMT","HON","GE","UPS","DOV","PH","EMR","MMM","ITW","SWK","XLI"] },
+    reit: { label: "נדל\"ן מניב", syms: ["O","VICI","FRT","AMT","PLD","SPG","WELL","DLR","XLRE"] },
+    comm: { label: "תקשורת ומדיה", syms: ["META","GOOGL","NFLX","DIS","T","VZ","TMUS","CMCSA","XLC"] }
+  };
+
+  function findSector(sym) {
+    for (const s of Object.values(SECTORS)) {
+      if (s.syms.includes(sym)) return s;
+    }
+    return SECTORS.tech;
+  }
 
   window.refreshScannerFor = async function (sym) {
     const baseSym = (sym || window._curSym || "NVDA").toUpperCase();
     const sigsEl = document.getElementById("sigs");
     const cmpTitle = document.getElementById("cmpt");
-    if (!sigsEl || baseSym === "NVDA") return;
+    if (!sigsEl) return;
+
+    const sec = findSector(baseSym);
+    const targets = sec.syms.filter(s => s !== baseSym).slice(0, 10);
 
     try {
       const baseRes = await (await fetch("/api/live?symbol=" + baseSym + "&t=" + Date.now())).json();
       if (!baseRes || !baseRes.price || !baseRes.prev) return;
       const baseChg = ((baseRes.price / baseRes.prev) - 1) * 100;
 
-      const targets = PEERS.filter(s => s !== baseSym);
       const rows = await Promise.all(targets.map(async peer => {
         try {
           const q = await (await fetch("/api/live?symbol=" + peer + "&t=" + Date.now())).json();
@@ -27,7 +46,7 @@
       const valid = rows.filter(Boolean).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
       if (!valid.length) return;
 
-      if (cmpTitle) cmpTitle.textContent = "השוואת תשואה מצטברת: " + baseSym + " מול " + valid[0].symbol;
+      if (cmpTitle) cmpTitle.textContent = "ארביטראז׳ סקטור (" + sec.label + "): " + baseSym + " מול " + valid[0].symbol;
 
       sigsEl.innerHTML = valid.map(p => {
         const z = p.z;
@@ -42,6 +61,6 @@
   setInterval(() => {
     const ltTxt = (document.getElementById("lt")?.textContent || "").match(/מחיר חי:\s*([A-Z0-9.-]+)/);
     const active = (ltTxt && ltTxt[1]) || window._curSym || "NVDA";
-    if (active !== "NVDA") window.refreshScannerFor(active);
-  }, 3000);
+    window.refreshScannerFor(active);
+  }, 4000);
 })();
