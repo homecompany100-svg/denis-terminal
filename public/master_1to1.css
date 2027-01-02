@@ -167,3 +167,6 @@ body {
   backdrop-filter: blur(12px) !important;
   border: 1px solid rgba(250, 204, 21, 0.28) !important;
 }
+
+#idx-bar > div, .idx-row > div, .idx { padding-top: 26px !important; padding-bottom: 10px !important; }
+#idx-bar > div > *, .idx-row > div > *, .idx > * { position: relative; z-index: 2; }

@@ -45,7 +45,7 @@
           wEl.className = "idx-dyn-wave";
           card.insertBefore(wEl, card.firstChild);
         }
-        wEl.style.cssText = "position:absolute;top:12px;left:0;right:0;height:34px;pointer-events:none;opacity:0.9;z-index:1";
+        wEl.style.cssText = "position:absolute;top:4px;left:4px;right:4px;height:24px;pointer-events:none;opacity:0.85;z-index:1";
         wEl.innerHTML = buildSmoothSvg(pts, isUp, i);
       } catch {}
     }));
