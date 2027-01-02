@@ -7,7 +7,7 @@
     try {
       const r = await (await fetch("/api/live?symbol=" + encodeURIComponent(s) + "&range=1d&interval=1m&t=" + Date.now())).json();
       if (!r || !r.pts || !r.pts.length) return r;
-      const lastLive = Number(r.pts.at(-1).c);
+      const lastLive = Number(r.price) || Number(r.pts.at(-1).c);
       const regClose = Number(r.price) || lastLive;
       const prevClose = Number(r.prev) || regClose;
       const isExt = Math.abs(lastLive - regClose) / regClose > 0.0005;

@@ -16,18 +16,16 @@ async function fetchTrueLive247(sym) {
   const md = resDaily.meta;
   const regPx = Number(md.regularMarketPrice) || 0;
   const prevPx = Number(md.chartPreviousClose || md.previousClose) || regPx;
+  let livePx = Number(md.overnightMarketPrice || md.postMarketPrice || md.preMarketPrice || regPx) || regPx;
 
-  let pts = [], livePx = regPx;
+  let pts = [];
   try {
     const res1d = await fetchSym(sym, "1d", "5m", "&includePrePost=true");
     const q = res1d.indicators.quote[0];
     pts = (res1d.timestamp||[]).map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number" && x.c > 0);
-    if (pts.length) livePx = pts.at(-1).c;
   } catch {}
-  if (md.postMarketPrice) livePx = Number(md.postMarketPrice);
-  else if (md.preMarketPrice) livePx = Number(md.preMarketPrice);
 
-  return { m: md, pts, livePx: livePx || regPx, regPx, prevPx };
+  return { m: md, pts, livePx, regPx, prevPx };
 }
 
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
