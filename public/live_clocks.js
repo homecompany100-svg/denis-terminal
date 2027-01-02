@@ -13,7 +13,7 @@
       box = document.createElement("div");
       box.id = "world-clock-bar";
       box.style.cssText = "display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#091226,#0f1d3d,#091226);border:1px solid rgba(96,165,250,0.3);padding:6px 12px;border-radius:12px;margin-bottom:8px;font-size:.76rem;font-weight:800;color:#ffffff;width:100%;box-sizing:border-box";
-      box.innerHTML = `<span style="color:#facc15">✦</span> <span>🇺🇸 Wall St • <b id="wc-ny-t" style="font-family:monospace;color:#38bdf8;direction:ltr"></b> • <span id="wc-mkt"></span></span> <span style="display:none" id="wc-il-d"></span><span style="display:none" id="wc-il-t"></span>`;
+      box.innerHTML = `<span style="color:#facc15">✦</span> <span>🇮🇱 <span id="wc-il-d"></span> • <b id="wc-il-t" style="font-family:monospace;color:#30d158;direction:ltr"></b></span> <span style="color:#475569">|</span> <span>🇺🇸 Wall St: <b id="wc-ny-t" style="font-family:monospace;color:#38bdf8;direction:ltr"></b> (<span id="wc-mkt"></span>)</span>`;
       header.parentNode.insertBefore(box, header);
     }
 
