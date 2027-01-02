@@ -28,7 +28,11 @@
         euC = Number(bn.priceChangePercent || 0);
       }
       const f = await (await fetch("/api/fx?t=" + Date.now())).json();
-      if (f && f.usd && f.usd.changePct) usdC = Number(f.usd.changePct);
+      if (f && f.usd && f.usd.price && Number(f.usd.price) !== usdP) {
+        usdC = ((usdP / Number(f.usd.price)) - 1) * 100;
+      } else if (f && f.usd && f.usd.changePct) {
+        usdC = Number(f.usd.changePct);
+      }
     } catch {}
 
     window.ils = usdP;
