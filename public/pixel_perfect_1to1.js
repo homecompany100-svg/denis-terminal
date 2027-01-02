@@ -2,7 +2,7 @@
   const ns = ["http://www.", "w3", ".org/2000/svg"].join("");
 
   function apply1to1() {
-    if (window.innerWidth > 900) return;
+    
 
     // 1. כותרת זהב 1:1 עם השור מצד שמאל של "דניס • DENIS"
     const header = document.querySelector("header");

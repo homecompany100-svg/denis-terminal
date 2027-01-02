@@ -91,7 +91,7 @@
     box-shadow: 0 18px 45px rgba(0,0,0,0.92), 0 0 34px rgba(250,204,21,0.22), inset 0 1px 0 rgba(254,240,138,0.45) !important;
     background: radial-gradient(circle at 50% 0%, rgba(250,204,21,0.22), transparent 60%), linear-gradient(175deg, #1e2638 0%, #0d121d 100%) !important;
   }
-  header > div:first-child { display: none !important; }
+  
   .h-center h1 { font-size: 1.5rem !important; margin: 0 !important; }
   .h-center p {
     display: inline-flex !important; align-items: center !important; gap: 6px !important;
