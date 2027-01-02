@@ -35,7 +35,7 @@
       const chg = basePx ? ((p / basePx - 1) * 100) : 0, up = chg >= 0, clr = up ? "#30d158" : "#ff453a";
       document.getElementById("lm-logo").innerHTML = typeof window.getTickerBadge === "function" ? window.getTickerBadge(curSym) : "";
       document.getElementById("lm-sym").textContent = curSym;
-      const isIL = /\.TA$/i.test(curSym); document.getElementById("lm-price").textContent = (isIL ? "₪" : "$") + p.toFixed(2);
+      document.getElementById("lm-price").textContent = (isIL ? "₪" : "$") + p.toFixed(2);
       document.getElementById("lm-ils").textContent = isIL ? ("$" + (p / fx).toFixed(2)) : ("₪" + (p * fx).toFixed(2));
       const bdg = document.getElementById("lm-badge"); bdg.textContent = (up ? "▲ +" : "▼ ") + chg.toFixed(2) + "%"; bdg.style.color = clr; bdg.style.background = up ? "rgba(48,209,88,0.18)" : "rgba(255,69,58,0.18)";
       document.getElementById("lm-prev").textContent = (isIL ? "₪" : "$") + (d.prev || basePx || 0).toFixed(2);
