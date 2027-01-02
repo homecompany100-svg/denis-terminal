@@ -32,11 +32,11 @@ createServer(async (req, res) => {
   try {
     const u = new URL(req.url || "/", "http://127.0.0.1:4173");
     if (u.pathname === "/api/board") {
-      if (!cache.data || Date.now() - cache.at > 600000) {
+      if (!cache.data || Date.now() - cache.at > 15000) {
         const syms = ["NVDA", ...PAIRS.map(p=>p.symbol)];
         const entries = await Promise.all(syms.map(async s => {
           const res0 = await fetchSym(s); const live247 = await fetchTrueLive247(s);
-          const pts = (res0.timestamp||[]).map((t,i)=>({d:new Date(t*1000).toISOString().slice(0,10),c:res0.indicators.quote[0].close[i]})).filter(x=>typeof x.c==="number");
+          const pts = (res0.timestamp||[]).map((t,i)=>({d:new Date(t*1000).toISOString().slice(0,10),c:res0.indicators.quote[0].close[i]})).filter(x=>typeof x.c==="number"); if(pts.length && live247.livePx) pts[pts.length-1].c = live247.livePx;
           return [s, pts];
         }));
         cache = { at: Date.now(), data: Object.fromEntries(entries) };
