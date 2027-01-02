@@ -47,11 +47,11 @@ body::before {
 }
 
 .tabs .tab-btn.active {
-  background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
-  border: 1.5px solid #fef08a !important;
-  color: #090d16 !important;
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 62%, #991b1b 100%) !important;
+  border: 2px solid #facc15 !important;
+  color: #ffffff !important;
   font-weight: 900 !important;
-  box-shadow: 0 4px 18px rgba(250, 204, 21, 0.45) !important;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
 }
 
 /* שורות הטבלאות */
