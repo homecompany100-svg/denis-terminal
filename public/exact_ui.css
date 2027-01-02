@@ -1,0 +1,70 @@
+
+body {
+  background: radial-gradient(circle at 50% 0%, #18233a 0%, #090d16 55%, #05080f 100%) !important;
+  color: #ffffff !important;
+}
+header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.22), transparent 65%), linear-gradient(175deg, #1f2738 0%, #0e131e 100%) !important;
+  border: 1.5px solid rgba(250, 204, 21, 0.65) !important;
+  border-radius: 26px !important;
+  padding: 16px 14px !important;
+  box-shadow: 0 18px 45px rgba(0,0,0,0.92), 0 0 30px rgba(250,204,21,0.18), inset 0 1px 0 rgba(254,240,138,0.45) !important;
+}
+.fx-bar, #exact-fx-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 9px !important;
+  width: 100% !important;
+  margin-top: 6px !important;
+}
+.fx-box {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border-radius: 16px !important;
+  padding: 10px 14px !important;
+}
+#idx-bar, .idx-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 12px 0 !important;
+}
+.tabs {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px !important;
+  background: rgba(13, 18, 29, 0.92) !important;
+  padding: 12px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+}
+.tabs .tab-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  border-radius: 15px !important;
+  padding: 13px 8px !important;
+  background: linear-gradient(165deg, #1c2434 0%, #0f1420 100%) !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.28) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.15) !important;
+}
+.tabs .tab-btn.active {
+  background: linear-gradient(165deg, #3b3116 0%, #1c1914 100%) !important;
+  border: 2px solid #facc15 !important;
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.55), inset 0 1px 0 rgba(254, 240, 138, 0.6) !important;
+}
