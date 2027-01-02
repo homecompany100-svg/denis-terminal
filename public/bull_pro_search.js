@@ -53,3 +53,7 @@
     setTimeout(() => inp.focus(), 80);
   };
 })();
+
+function bindBullDirectClick() { const el = document.getElementById("master-bull-logo"); if (el && !el.dataset.clickOk) { el.dataset.clickOk = "1"; el.style.cursor = "pointer"; el.addEventListener("click", function(e) { e.preventDefault(); e.stopPropagation(); window.openBullSearchModal(); }); } }
+bindBullDirectClick();
+setInterval(bindBullDirectClick, 350);
