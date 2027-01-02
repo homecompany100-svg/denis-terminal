@@ -37,7 +37,12 @@ async function fetchTrueLive247(sym) {
 }
 
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
-  const r = await fetch(Y + "/v8/finance/chart/" + sym + "?interval=" + interval + "&range=" + range + extra, {headers:{"user-agent":"Mozilla/5.0"}});
+  let cleanSym = sym.toUpperCase();
+  if (cleanSym === "TA35.TA") cleanSym = "^TA35.TA";
+  if (cleanSym === "TA125.TA") cleanSym = "^TA125.TA";
+  if (cleanSym === "TA90.TA") cleanSym = "^TA90.TA";
+  const cleanExtra = /\.TA$/i.test(cleanSym) ? "" : extra;
+  const r = await fetch(Y + "/v8/finance/chart/" + encodeURIComponent(cleanSym) + "?interval=" + interval + "&range=" + range + cleanExtra, {headers:{"user-agent":"Mozilla/5.0"}});
   return (await r.json()).chart.result[0];
 }
 
