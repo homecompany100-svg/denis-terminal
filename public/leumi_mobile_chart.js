@@ -54,5 +54,5 @@
     setTimeout(() => { const slot = document.getElementById("lm-extra-slot"), divH = document.getElementById("div-10y-history-box"), arbH = document.getElementById("universal-arb-box"); if (slot) { slot.innerHTML = ""; if (arbH && arbH.innerHTML) slot.innerHTML += `<div style="margin-bottom:14px">${arbH.innerHTML}</div>`; if (divH && divH.style.display !== "none" && divH.innerHTML) slot.innerHTML += `<div>${divH.innerHTML}</div>`; } }, 650);
   };
   const prevOpen = window.openStockChart;
-  if (typeof prevOpen === "function") { window.openStockChart = async function (sym) { await prevOpen.apply(this, arguments); if (window.innerWidth <= 768) window.openLeumiChart(sym); }; }
+  if (typeof prevOpen === "function") { window.openStockChart = async function (sym) { await prevOpen.apply(this, arguments); if (window.innerWidth <= 1024 || "ontouchstart" in window || navigator.maxTouchPoints > 0) window.openLeumiChart(sym); }; }
 })();
