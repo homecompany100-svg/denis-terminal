@@ -11,7 +11,11 @@
         if (data && data.symbol && Array.isArray(data.pts) && data.pts.length > 1) {
           const sym = data.symbol.toUpperCase();
           const uObj = new URL(url, location.origin);
-          window._chartSeriesCache[sym] = { pts: data.pts, range: uObj.searchParams.get("range") || "1d" };
+          window._chartSeriesCache[sym] = {
+            pts: data.pts,
+            prev: Number(data.prev) || 0,
+            range: uObj.searchParams.get("range") || "1d"
+          };
         }
       }
     } catch {}
@@ -34,6 +38,27 @@
     return (range === "1d" || range === "5d") ? `${dd}/${mm}/${yyyy} • ${hh}:${mi}` : `${dd}/${mm}/${yyyy}`;
   }
 
+  // חילוץ קואורדינטות ה-X וה-Y המדויקות מתוך הקו המשורטט ב-SVG
+  function extractDrawnPoints(svg) {
+    const paths = Array.from(svg.querySelectorAll("path, polyline"));
+    let best = [];
+    for (const el of paths) {
+      if (el.getAttribute("fill") && el.getAttribute("fill") !== "none") continue;
+      const stroke = el.getAttribute("stroke") || "";
+      if (!stroke || stroke.includes("rgba") || stroke === "#facc15" || stroke === "#fde047") continue;
+      const raw = el.getAttribute("d") || el.getAttribute("points") || "";
+      const nums = raw.match(/-?\d+(\.\d+)?/g);
+      if (nums && nums.length >= 6) {
+        const coords = [];
+        for (let i = 0; i < nums.length - 1; i += 2) {
+          coords.push({ x: parseFloat(nums[i]), y: parseFloat(nums[i + 1]) });
+        }
+        if (coords.length > best.length) best = coords;
+      }
+    }
+    return best;
+  }
+
   function drawOverlayCursor(svg, clientX) {
     const box = svg.parentNode;
     if (!box) return;
@@ -47,40 +72,47 @@
       cvs.style.cssText = "position:absolute;pointer-events:none;z-index:50";
       box.appendChild(cvs);
     }
-    cvs.style.left = (svg.offsetLeft) + "px";
-    cvs.style.top = (svg.offsetTop) + "px";
+    cvs.style.left = svg.offsetLeft + "px";
+    cvs.style.top = svg.offsetTop + "px";
     cvs.style.width = rect.width + "px";
     cvs.style.height = rect.height + "px";
     cvs.width = Math.round(rect.width * 2);
     cvs.height = Math.round(rect.height * 2);
 
     const sym = getActiveSym(svg.id);
-    const entry = window._chartSeriesCache[sym] || Object.values(window._chartSeriesCache).at(-1);
+    const entry = window._chartSeriesCache[sym];
     if (!entry || !entry.pts || entry.pts.length < 2) return;
 
-    const pts = entry.pts;
-    const isMob = svg.id === "lm-svg";
     const vb = (svg.getAttribute("viewBox") || "0 0 720 215").split(" ").map(Number);
     const W = vb[2] || 720, H = vb[3] || 215;
-    const padL = 12, padR = isMob ? 58 : 66, padT = 22, padB = 26;
-    const plotW = W - padL - padR, plotH = H - padT - padB;
-
     const svgX = ((clientX - rect.left) / rect.width) * W;
-    const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+
+    // הצמדה מדויקת לקו המצויר בפועל ב-SVG
+    const drawn = extractDrawnPoints(svg);
+    let snapX = svgX, snapY = H / 2, ratio = 0;
+
+    if (drawn.length >= 2) {
+      let bestIdx = 0, minDist = Infinity;
+      for (let i = 0; i < drawn.length; i++) {
+        const d = Math.abs(drawn[i].x - svgX);
+        if (d < minDist) { minDist = d; bestIdx = i; }
+      }
+      snapX = drawn[bestIdx].x;
+      snapY = drawn[bestIdx].y;
+      ratio = bestIdx / (drawn.length - 1);
+    } else {
+      const padL = 12, padR = svg.id === "lm-svg" ? 58 : 66;
+      const plotW = W - padL - padR;
+      ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+      snapX = padL + ratio * plotW;
+    }
+
+    const pts = entry.pts;
     const idx = Math.round(ratio * (pts.length - 1));
-    const pt = pts[idx];
-    if (!pt) return;
+    const pt = pts[idx] || pts.at(-1);
 
-    const vals = pts.map(p => p.c);
-    const mn = Math.min(...vals), mx = Math.max(...vals) || mn + 1;
-    const margin = (mx - mn) * 0.08 || 0.5;
-    const minV = mn - margin, maxV = mx + margin;
-
-    const xRatio = (padL + (idx / (pts.length - 1)) * plotW) / W;
-    const yRatio = (padT + plotH - ((pt.c - minV) / (maxV - minV)) * plotH) / H;
-
-    const cx = xRatio * cvs.width;
-    const cy = yRatio * cvs.height;
+    const cx = (snapX / W) * cvs.width;
+    const cy = (snapY / H) * cvs.height;
 
     const ctx = cvs.getContext("2d");
     ctx.clearRect(0, 0, cvs.width, cvs.height);
@@ -89,8 +121,8 @@
     ctx.lineWidth = 3;
     ctx.setLineDash([6, 6]);
     ctx.beginPath();
-    ctx.moveTo(cx, (padT / H) * cvs.height);
-    ctx.lineTo(cx, ((padT + plotH) / H) * cvs.height);
+    ctx.moveTo(cx, (18 / H) * cvs.height);
+    ctx.lineTo(cx, ((H - 22) / H) * cvs.height);
     ctx.stroke();
     ctx.restore();
 
