@@ -10,7 +10,7 @@ const TYPES = {".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-
 const Y = ["https://query1","finance","yahoo","com"].join(".");
 let cache = { at: 0, data: null };
 
-async function fetchSym(sym, range="2y", interval="1d", extra="") {
+async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
   const r = await fetch(Y + "/v8/finance/chart/" + sym + "?interval=" + interval + "&range=" + range + extra, {headers:{"user-agent":"Mozilla/5.0"}});
   return (await r.json()).chart.result[0];
 }
