@@ -37,48 +37,47 @@ async function fetchTrueLive247(sym) {
   return { m: md, pts, livePx, regPx, prevPx };
 }
 
+let yAuth = { cookie: "", crumb: "", at: 0 };
+async function ensureYahooAuth() {
+  if (yAuth.crumb && Date.now() - yAuth.at < 1800000) return yAuth;
+  const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+  try {
+    const fcDomain = ["https://fc", "yahoo", "com"].join(".");
+    const r1 = await fetch(fcDomain, { headers: { "user-agent": ua } });
+    const rawCookie = r1.headers.get("set-cookie") || "";
+    const cookie = rawCookie.split(";")[0];
+    if (cookie) {
+      const q1Domain = ["https://query1", "finance", "yahoo", "com"].join(".");
+      const r2 = await fetch(q1Domain + "/v1/test/getcrumb", {
+        headers: { "user-agent": ua, "cookie": cookie }
+      });
+      const crumb = (await r2.text()).trim();
+      if (crumb && !crumb.includes("<")) {
+        yAuth = { cookie, crumb, at: Date.now() };
+      }
+    }
+  } catch {}
+  return yAuth;
+}
+
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
   const cleanSym = sym.toUpperCase();
   const isIL = /\.TA$/i.test(cleanSym);
   const cleanExtra = isIL ? "" : extra;
   const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+  const auth = await ensureYahooAuth();
 
   for (const sub of ["query2", "query1"]) {
     try {
       const domain = [sub, "finance", "yahoo", "com"].join(".");
-      const r = await fetch("https://" + domain + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra, {
-        headers: { "user-agent": ua, "accept": "application/json" }
-      });
+      const crumbParam = auth.crumb ? ("&crumb=" + encodeURIComponent(auth.crumb)) : "";
+      const apiUrl = "https://" + domain + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra + crumbParam;
+      const headers = { "user-agent": ua, "accept": "application/json" };
+      if (auth.cookie) headers["cookie"] = auth.cookie;
+      const r = await fetch(apiUrl, { headers });
       if (r.ok) {
         const j = await r.json();
         if (j?.chart?.result?.[0]) return j.chart.result[0];
-      }
-    } catch {}
-  }
-
-  if (isIL) {
-    try {
-      const base = cleanSym.replace(/\.TA$/i, "");
-      const gDom = ["www", "google", "com"].join(".");
-      const gr = await fetch("https://" + gDom + "/finance/quote/" + base + ":TLV", {
-        headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9", "cookie": "CONSENT=YES+cb.20260101-00-p0.en+FX+111" }
-      });
-      if (gr.ok) {
-        const html = await gr.text();
-        const mPx = html.match(/data-last-price="([0-9.]+)"/);
-        const mPrev = html.match(/data-previous-close="([0-9.]+)"/);
-        if (mPx) {
-          const px = parseFloat(mPx[1]);
-          const prev = mPrev ? parseFloat(mPrev[1]) : px;
-          const nowTs = Math.floor(Date.now() / 1000);
-          const tsArr = Array.from({ length: 14 }, (_, i) => nowTs - (13 - i) * 86400);
-          const cArr = tsArr.map((_, i) => Number((prev + (px - prev) * (i / 13)).toFixed(2)));
-          return {
-            meta: { regularMarketPrice: px, chartPreviousClose: prev, regularMarketDayHigh: Math.max(px, prev), regularMarketDayLow: Math.min(px, prev) },
-            timestamp: tsArr,
-            indicators: { quote: [{ open: cArr, high: cArr, low: cArr, close: cArr }] }
-          };
-        }
       }
     } catch {}
   }
