@@ -84,3 +84,25 @@
     box-shadow: 0 0 22px rgba(250, 204, 21, 0.5), inset 0 1px 0 rgba(254, 240, 138, 0.55) !important;
   }
 }
+
+@media (max-width: 767px) {
+  header {
+    border: 1.5px solid rgba(250, 204, 21, 0.72) !important;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.92), 0 0 34px rgba(250,204,21,0.22), inset 0 1px 0 rgba(254,240,138,0.45) !important;
+    background: radial-gradient(circle at 50% 0%, rgba(250,204,21,0.22), transparent 60%), linear-gradient(175deg, #1e2638 0%, #0d121d 100%) !important;
+  }
+  header > div:first-child { display: none !important; }
+  .h-center h1 { font-size: 1.5rem !important; margin: 0 !important; }
+  .h-center p {
+    display: inline-flex !important; align-items: center !important; gap: 6px !important;
+    background: linear-gradient(90deg, #1e3a8a, #7f1d1d) !important;
+    border: 1px solid rgba(250,204,21,0.6) !important;
+    padding: 4px 14px !important; border-radius: 99px !important;
+    color: #ffffff !important; font-weight: 900 !important; font-size: 0.74rem !important;
+  }
+  .tabs .tab-btn.active {
+    background: linear-gradient(165deg, #524318 0%, #241f14 100%) !important;
+    border: 2px solid #facc15 !important;
+    box-shadow: 0 0 28px rgba(250, 204, 21, 0.6), inset 0 0 18px rgba(250, 204, 21, 0.25) !important;
+  }
+}
