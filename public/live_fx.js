@@ -9,7 +9,7 @@
   let baseUsdChg = -0.23;
   let baseUsdtRef = null;
 
-  async function syncBaseIls() {
+  async function syncBaseIls() { baseUsdIls = Number(localStorage.getItem("denis_fx_base")) || 3.3642; return;
     if (localStorage.getItem("denis_fx_base")) {
       baseUsdIls = Number(localStorage.getItem("denis_fx_base"));
       return;
