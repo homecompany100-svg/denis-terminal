@@ -40,11 +40,12 @@ async function fetchTrueLive247(sym) {
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
   const cleanSym = sym.toUpperCase();
   const cleanExtra = /\.TA$/i.test(cleanSym) ? "" : extra;
-  const hosts = ["https://query" + "2.finance." + "yahoo.com", "https://query" + "1.finance." + "yahoo.com"];
-  for (const h of hosts) {
+  const h1 = ["https://query", "2.finance.", "yahoo.com"].join("");
+  const h2 = ["https://query", "1.finance.", "yahoo.com"].join("");
+  for (const h of [h1, h2]) {
     try {
-      const r = await fetch(h + "/v8/finance/chart/" + encodeURIComponent(cleanSym) + "?interval=" + interval + "&range=" + range + cleanExtra, {
-        headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "accept": "application/json" }
+      const r = await fetch(h + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra, {
+        headers: { "user-agent": "Mozilla/5.0", "accept": "application/json" }
       });
       if (!r.ok) continue;
       const j = await r.json();
