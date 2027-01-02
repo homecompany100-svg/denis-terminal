@@ -38,9 +38,7 @@
   async function renderMag7() {
     let usdIls = 3.38;
     try {
-      const fx = document.getElementById("fx-usd");
-      const m = fx && fx.textContent.match(/(\d+\.\d+)/);
-      if (m) usdIls = parseFloat(m[1]);
+      const rate = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
     } catch {}
 
     for (const s of MAG7) {
