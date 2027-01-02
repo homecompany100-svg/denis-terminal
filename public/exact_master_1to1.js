@@ -18,7 +18,7 @@
           </div>
           <div id="master-bull-logo" style="position:relative;width:78px;height:78px;flex-shrink:0;cursor:pointer;display:inline-block">
             <img src="/good_bull.png?v=good" alt="דניס" style="width:78px;height:78px;border-radius:18px;border:2px solid #fde047;box-shadow:0 8px 24px rgba(250,204,21,0.55);object-fit:cover;display:block">
-            <span style="position:absolute;bottom:-6px;left:-6px;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#fef08a,#eab308);color:#090d16;font-size:11px;font-weight:900;display:inline-flex;align-items:center;gap:3px;box-shadow:0 4px 12px rgba(0,0,0,0.9);border:1.5px solid #0f172a;pointer-events:none">🔍<span>חיפוש</span></span>
+            <span style="position:absolute;bottom:-4px;left:-4px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#fef08a,#eab308);color:#090d16;font-size:12px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,0.9);border:1.5px solid #0f172a;pointer-events:none">🔍</span>
           </div>
         </div>
         <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 16px;border-radius:99px;background:linear-gradient(90deg,#1e3a8a,#7f1d1d);border:1px solid rgba(250,204,21,0.75);color:#fff;font-family:monospace;font-size:.73rem;font-weight:900;letter-spacing:1.3px">
