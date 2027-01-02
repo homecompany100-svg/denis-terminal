@@ -1,6 +1,6 @@
 (function () {
   window._chartSeriesCache = window._chartSeriesCache || {};
-  const SVG_NS = "http://w3.org";
+  const SVG_NS = ["http://www.", "w3", ".org/2000/svg"].join("");
 
   const origFetch = window.fetch;
   window.fetch = async function (input, init) {
@@ -43,9 +43,10 @@
     const entry = window._chartSeriesCache[sym];
     if (!entry || !entry.pts || entry.pts.length < 2) return;
 
-    // שימוש בכל נקודות ההיסטוריה המדויקות של הטווח הנבחר (ימים / חודשים / שנים)
     const pts = entry.pts;
     const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+
     const vb = (svg.getAttribute("viewBox") || "0 0 720 215").split(" ").map(Number);
     const W = vb[2] || 720, H = vb[3] || 215;
     const isMob = svg.id === "lm-svg";
@@ -131,5 +132,5 @@
         svg.addEventListener("mousemove", e => scrubSvg(svg, e.clientX));
       }
     });
-  }, 500);
+  }, 400);
 })();
