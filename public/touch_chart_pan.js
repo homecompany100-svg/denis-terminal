@@ -1,6 +1,5 @@
 (function () {
   window._chartSeriesCache = window._chartSeriesCache || {};
-
   const origFetch = window.fetch;
   window.fetch = async function (input, init) {
     const res = await origFetch.apply(this, arguments);
@@ -22,7 +21,7 @@
     if (svgId === "lm-svg") return (document.getElementById("lm-sym")?.textContent || "").trim().toUpperCase();
     const t = document.getElementById("ic-title")?.textContent || "";
     const m = t.match(/\b([A-Z]{1,6}(?:\.TA)?)\b/);
-    return (m ? m[1] : (window._curSym || "NVDA")).toUpperCase();
+    return (m ? m[1] : "NVDA").toUpperCase();
   }
 
   function fmtDate(ts, range) {
@@ -68,18 +67,15 @@
     const pct = baseC ? ((pt.c / baseC - 1) * 100) : 0;
     const up = pct >= 0;
 
-    const oldCh = document.getElementById(svg.id + "-ch");
-    if (oldCh) oldCh.style.display = "none";
-
     const topBar = svg.parentNode?.querySelector(".finger-date-banner");
     if (topBar) {
       const pHtml = isIL
-        ? "<b style=\"color:#fff;font-size:.98rem\">₪" + dispPx.toFixed(2) + "</b> <small style=\"color:#38bdf8\">($" + (dispPx / fx).toFixed(2) + ")</small>"
-        : "<b style=\"color:#fff;font-size:.98rem\">$" + dispPx.toFixed(2) + "</b> <small style=\"color:#34d399\">(₪" + (dispPx * fx).toFixed(2) + ")</small>";
-      topBar.innerHTML = "<span style=\"color:#fde047;font-weight:900;font-size:.9rem\">📅 " + (dtStr || ("נקודה " + (idx + 1))) + "</span><span style=\"direction:ltr;unicode-bidi:isolate\">" + pHtml + " <b style=\"color:" + (up ? "#30d158" : "#ff453a") + "\">(" + (up ? "+" : "") + pct.toFixed(2) + "%)</b></span>";
+        ? "<b style=\"color:#fff\">₪" + dispPx.toFixed(2) + "</b> <small style=\"color:#38bdf8\">($" + (dispPx / fx).toFixed(2) + ")</small>"
+        : "<b style=\"color:#fff\">$" + dispPx.toFixed(2) + "</b> <small style=\"color:#34d399\">(₪" + (dispPx * fx).toFixed(2) + ")</small>";
+      topBar.innerHTML = "<span style=\"color:#fde047;font-weight:900\">📅 " + (dtStr || ("נקודה " + (idx + 1))) + "</span><span style=\"direction:ltr;unicode-bidi:isolate\">" + pHtml + " <b style=\"color:" + (up ? "#30d158" : "#ff453a") + "\">(" + (up ? "+" : "") + pct.toFixed(2) + "%)</b></span>";
     }
 
-    const ns = ["http://www.", "w3", ".org/2000/svg"].join("");
+    const ns = "http://w3.org";
     let g = svg.querySelector(".finger-cursor-g");
     if (!g) {
       g = document.createElementNS(ns, "g");
@@ -99,22 +95,19 @@
       const svg = document.getElementById(id);
       if (!svg || !svg.parentNode) return;
       svg.style.touchAction = "none";
-      svg.parentNode.style.touchAction = "none";
-
       if (!svg.parentNode.querySelector(".finger-date-banner")) {
         const b = document.createElement("div");
         b.className = "finger-date-banner";
-        b.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#101930,#182442);border:1.5px solid rgba(250,204,21,0.55);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-family:monospace;font-size:.86rem;color:#e2e8f0;direction:rtl";
+        b.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:#101930;border:1px solid rgba(250,204,21,0.5);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-family:monospace;font-size:.84rem;color:#e2e8f0;direction:rtl";
         b.innerHTML = "<span>👆 החלק אצבע על הגרף לתאריך ומחיר</span><b style=\"color:#fde047\">--</b>";
         svg.parentNode.insertBefore(b, svg);
       }
-
-      if (svg.dataset.directTouch !== "1") {
-        svg.dataset.directTouch = "1";
+      if (svg.dataset.cleanTouch !== "1") {
+        svg.dataset.cleanTouch = "1";
         svg.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); scrubSvg(svg, e.touches[0].clientX); }, { passive: false });
         svg.addEventListener("touchmove", e => { if (e.cancelable) e.preventDefault(); scrubSvg(svg, e.touches[0].clientX); }, { passive: false });
         svg.addEventListener("mousemove", e => scrubSvg(svg, e.clientX));
       }
     });
-  }, 350);
+  }, 500);
 })();
