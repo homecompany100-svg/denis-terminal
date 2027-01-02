@@ -1,10 +1,23 @@
 (function () {
   const DAYS_HE = ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "יום שבת"];
-  let built = false;
 
   function updateClocks() {
-    const clk = document.getElementById("clk");
-    if (!clk) return;
+    const oldClk = document.getElementById("clk");
+    if (!oldClk) return;
+    oldClk.style.display = "none";
+
+    let box = document.getElementById("world-clock-bar");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "world-clock-bar";
+      box.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:#111622;border:1px solid #263044;padding:6px 11px;border-radius:12px;font-size:.76rem;font-weight:800;color:#ffffff";
+      box.innerHTML = `
+        <span>🇮🇱 <span id="wc-il-d"></span> • <b id="wc-il-t" style="font-family:monospace;color:#30d158;direction:ltr;display:inline-block;min-width:62px"></b></span>
+        <span style="color:#475569">|</span>
+        <span>🇺🇸 Wall St: <b id="wc-ny-t" style="font-family:monospace;color:#38bdf8;direction:ltr;display:inline-block;min-width:62px"></b> (<span id="wc-mkt"></span>)</span>
+      `;
+      oldClk.parentNode.insertBefore(box, oldClk);
+    }
 
     const now = new Date();
     const ilDate = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Jerusalem" }));
@@ -14,8 +27,6 @@
     const dd = String(ilDate.getDate()).padStart(2, "0");
     const mm = String(ilDate.getMonth() + 1).padStart(2, "0");
     const yyyy = ilDate.getFullYear();
-    const ilTime = ilDate.toTimeString().slice(0, 8);
-    const nyTime = nyDate.toTimeString().slice(0, 8);
 
     const nyDay = nyDate.getDay();
     const nyMins = nyDate.getHours() * 60 + nyDate.getMinutes();
@@ -25,20 +36,10 @@
     else if (nyMins >= 240 && nyMins < 570) { mktTxt = "🌅 טרום-מסחר"; mktCol = "#facc15"; }
     else if (nyMins >= 960 && nyMins < 1200) { mktTxt = "🌙 מסחר מאוחר"; mktCol = "#38bdf8"; }
 
-    if (!built || !document.getElementById("clk-il-t")) {
-      clk.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:#111622;border:1px solid #263044;padding:6px 11px;border-radius:12px;font-size:.76rem;font-weight:800;color:#ffffff";
-      clk.innerHTML = `
-        <span>🇮🇱 <span id="clk-il-d"></span> • <b id="clk-il-t" style="font-family:monospace;color:#30d158;direction:ltr;display:inline-block;min-width:62px"></b></span>
-        <span style="color:#475569">|</span>
-        <span>🇺🇸 Wall St: <b id="clk-ny-t" style="font-family:monospace;color:#38bdf8;direction:ltr;display:inline-block;min-width:62px"></b> (<span id="clk-mkt"></span>)</span>
-      `;
-      built = true;
-    }
-
-    document.getElementById("clk-il-d").textContent = dayName + ", " + dd + "/" + mm + "/" + yyyy;
-    document.getElementById("clk-il-t").textContent = ilTime;
-    document.getElementById("clk-ny-t").textContent = nyTime;
-    const mEl = document.getElementById("clk-mkt");
+    document.getElementById("wc-il-d").textContent = dayName + ", " + dd + "/" + mm + "/" + yyyy;
+    document.getElementById("wc-il-t").textContent = ilDate.toTimeString().slice(0, 8);
+    document.getElementById("wc-ny-t").textContent = nyDate.toTimeString().slice(0, 8);
+    const mEl = document.getElementById("wc-mkt");
     mEl.textContent = mktTxt;
     mEl.style.color = mktCol;
   }
