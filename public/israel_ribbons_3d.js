@@ -122,7 +122,7 @@
       if (!hdrFlag) {
         hdrFlag = document.createElement("img");
         hdrFlag.id = "dual-header-logo-flag";
-        hdrFlag.style.cssText = "position:absolute;top:-12px;left:-24px;width:300px;height:145px;object-fit:contain;pointer-events:none;z-index:1;transform:rotate(-8deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,0.92));opacity:0.95";
+        hdrFlag.style.cssText = "position:absolute;top:-12px;left:-24px;width:300px;height:145px;object-fit:contain;pointer-events:none;z-index:1;transform:rotate(-8deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,0.92));opacity:0.28";
         header.insertBefore(hdrFlag, header.firstChild);
       }
       if (hdrFlag.dataset.mode !== mode) {
@@ -131,25 +131,7 @@
       }
     }
 
-    // 2. 3 דגלי בד ריאליסטיים קבועים ברקע (מתחלפים בין ארה"ב לישראל)
-    let wrap = document.getElementById("dual-3d-ribbons-layer");
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.id = "dual-3d-ribbons-layer";
-      wrap.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden";
-      wrap.innerHTML = `
-        <img id="dr-img-1" style="position:absolute;top:-14px;left:-28px;width:430px;height:195px;transform:rotate(-13deg);filter:drop-shadow(0 22px 32px rgba(0,0,0,0.96))">
-        <img id="dr-img-2" style="position:absolute;top:24%;right:-40px;width:360px;height:180px;transform:rotate(14deg) scaleX(-1);filter:drop-shadow(-16px 22px 30px rgba(0,0,0,0.95));opacity:0.94">
-        <img id="dr-img-3" style="position:absolute;bottom:2%;left:-30px;width:370px;height:175px;transform:rotate(-11deg);filter:drop-shadow(14px 18px 28px rgba(0,0,0,0.95));opacity:0.9">
-      `;
-      document.body.insertBefore(wrap, document.body.firstChild);
-    }
-    if (wrap.dataset.mode !== mode) {
-      wrap.dataset.mode = mode;
-      document.getElementById("dr-img-1").src = set.top;
-      document.getElementById("dr-img-2").src = set.side;
-      document.getElementById("dr-img-3").src = set.top;
-    }
+    const oldBg = document.getElementById("dual-3d-ribbons-layer"); if (oldBg) oldBg.remove();
   }
 
   setInterval(syncDualCountryFlags, 250);
