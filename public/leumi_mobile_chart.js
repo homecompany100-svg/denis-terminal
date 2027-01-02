@@ -46,7 +46,7 @@
       const ll = `<line x1="${lp}" y1="${ly}" x2="${rp}" y2="${ly}" stroke="${clr}" stroke-dasharray="4"/><rect x="2" y="${ly - 10}" width="49" height="20" rx="5" fill="${clr}"/><text x="26.5" y="${ly + 4}" fill="#040812" font-size="11" font-weight="900" font-family="monospace" text-anchor="middle">$${pts.at(-1).c.toFixed(1)}</text>`;
       const ch = `<g id="lm-ch" style="display:none"><line id="lm-cx" y1="25" y2="285" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3"/><circle id="lm-dot" r="5" fill="#facc15" stroke="#040812" stroke-width="2"/></g>`;
       if (curStyle === "area" && typeof window.renderLeumiStyleSvg === "function") { window.renderLeumiStyleSvg(svg, pts, basePx, up, true); } else { if(curStyle==="area"&&window.renderLeumiStyleSvg){window.renderLeumiStyleSvg(svg,pts,basePx,up,true);}else{svg.innerHTML=grid+body+ll+ch;} }
-      svg.ontouchmove = svg.onmousemove = function (ev) { const rc = svg.getBoundingClientRect(), cx0 = ev.touches ? ev.touches[0].clientX : ev.clientX, rx = ((cx0 - rc.left) / rc.width) * 420, idx = Math.max(0, Math.min(pts.length - 1, Math.round((rx - lp - step / 2) / step))), pt = pts[idx]; if (!pt) return; const x = lp + idx * step + step / 2, y = toY(pt.c), g = document.getElementById("lm-ch"); if (g) { g.style.display = "block"; document.getElementById("lm-cx").setAttribute("x1", x); document.getElementById("lm-cx").setAttribute("x2", x); document.getElementById("lm-dot").setAttribute("cx", x); document.getElementById("lm-dot").setAttribute("cy", y); } document.getElementById("lm-scrub").textContent = "$" + pt.c.toFixed(2); };
+      
     } catch {}
   }
   window.openLeumiChart = async function (sym) {

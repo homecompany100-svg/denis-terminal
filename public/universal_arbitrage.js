@@ -21,7 +21,7 @@
   }
 
   window.renderUniversalArbitrage = async function (sym) {
-    const chartBox = document.getElementById("inline-stock-chart-box");
+    const chartBox = document.getElementById("lm-extra-slot") || document.getElementById("inline-stock-chart-box");
     if (!chartBox) return;
 
     let arbBox = document.getElementById("universal-arb-box");
@@ -98,6 +98,7 @@
   };
 
   const prevOpen = window.openStockChart;
+  const prevLeumi = window.openLeumiChart; if (typeof prevLeumi === "function") { window.openLeumiChart = async function(sym) { await prevLeumi.apply(this, arguments); setTimeout(() => window.renderUniversalArbitrage(sym), 200); }; }
   if (typeof prevOpen === "function") {
     window.openStockChart = async function (sym) {
       await prevOpen.apply(this, arguments);

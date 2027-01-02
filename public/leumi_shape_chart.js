@@ -82,23 +82,6 @@
       ${ch}
     `;
 
-    svg.ontouchmove = svg.onmousemove = function (ev) {
-      const rc = svg.getBoundingClientRect();
-      const cx0 = ev.touches ? ev.touches[0].clientX : ev.clientX;
-      const rx = ((cx0 - rc.left) / rc.width) * W;
-      const idx = Math.max(0, Math.min(coords.length - 1, Math.round(((rx - padL) / plotW) * (coords.length - 1))));
-      const pt = coords[idx];
-      if (!pt) return;
-      const g = document.getElementById(svg.id + "-ch");
-      if (g) {
-        g.style.display = "block";
-        document.getElementById(svg.id + "-cx").setAttribute("x1", pt.x);
-        document.getElementById(svg.id + "-cx").setAttribute("x2", pt.x);
-        document.getElementById(svg.id + "-dot").setAttribute("cx", pt.x);
-        document.getElementById(svg.id + "-dot").setAttribute("cy", pt.y);
-      }
-      const scrubEl = document.getElementById("lm-scrub");
-      if (scrubEl) scrubEl.textContent = "$" + pt.c.toFixed(2);
-    };
+    
   };
 })();
