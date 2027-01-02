@@ -61,7 +61,7 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
       const base = cleanSym.replace(/\.TA$/i, "");
       const gDom = ["www", "google", "com"].join(".");
       const gr = await fetch("https://" + gDom + "/finance/quote/" + base + ":TLV", {
-        headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9" }
+        headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9", "cookie": "CONSENT=YES+cb.20260101-00-p0.en+FX+111" }
       });
       if (gr.ok) {
         const html = await gr.text();
