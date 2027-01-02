@@ -1,6 +1,5 @@
 (function () {
   window._chartSeriesCache = window._chartSeriesCache || {};
-  const SVG_NS = ["http://www.", "w3", ".org/2000/svg"].join("");
 
   const origFetch = window.fetch;
   window.fetch = async function (input, init) {
@@ -12,10 +11,7 @@
         if (data && data.symbol && Array.isArray(data.pts) && data.pts.length > 1) {
           const sym = data.symbol.toUpperCase();
           const uObj = new URL(url, location.origin);
-          window._chartSeriesCache[sym] = {
-            pts: data.pts,
-            range: uObj.searchParams.get("range") || "1d"
-          };
+          window._chartSeriesCache[sym] = { pts: data.pts, range: uObj.searchParams.get("range") || "1d" };
         }
       }
     } catch {}
@@ -38,18 +34,34 @@
     return (range === "1d" || range === "5d") ? `${dd}/${mm}/${yyyy} • ${hh}:${mi}` : `${dd}/${mm}/${yyyy}`;
   }
 
-  function scrubSvg(svg, clientX) {
+  function drawOverlayCursor(svg, clientX) {
+    const box = svg.parentNode;
+    if (!box) return;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    let cvs = box.querySelector(".touch-cursor-canvas");
+    if (!cvs) {
+      cvs = document.createElement("canvas");
+      cvs.className = "touch-cursor-canvas";
+      cvs.style.cssText = "position:absolute;pointer-events:none;z-index:50";
+      box.appendChild(cvs);
+    }
+    cvs.style.left = (svg.offsetLeft) + "px";
+    cvs.style.top = (svg.offsetTop) + "px";
+    cvs.style.width = rect.width + "px";
+    cvs.style.height = rect.height + "px";
+    cvs.width = Math.round(rect.width * 2);
+    cvs.height = Math.round(rect.height * 2);
+
     const sym = getActiveSym(svg.id);
-    const entry = window._chartSeriesCache[sym];
+    const entry = window._chartSeriesCache[sym] || Object.values(window._chartSeriesCache).at(-1);
     if (!entry || !entry.pts || entry.pts.length < 2) return;
 
     const pts = entry.pts;
-    const rect = svg.getBoundingClientRect();
-    if (!rect.width) return;
-
+    const isMob = svg.id === "lm-svg";
     const vb = (svg.getAttribute("viewBox") || "0 0 720 215").split(" ").map(Number);
     const W = vb[2] || 720, H = vb[3] || 215;
-    const isMob = svg.id === "lm-svg";
     const padL = 12, padR = isMob ? 58 : 66, padT = 22, padB = 26;
     const plotW = W - padL - padR, plotH = H - padT - padB;
 
@@ -64,8 +76,32 @@
     const margin = (mx - mn) * 0.08 || 0.5;
     const minV = mn - margin, maxV = mx + margin;
 
-    const x = padL + (idx / (pts.length - 1)) * plotW;
-    const y = padT + plotH - ((pt.c - minV) / (maxV - minV)) * plotH;
+    const xRatio = (padL + (idx / (pts.length - 1)) * plotW) / W;
+    const yRatio = (padT + plotH - ((pt.c - minV) / (maxV - minV)) * plotH) / H;
+
+    const cx = xRatio * cvs.width;
+    const cy = yRatio * cvs.height;
+
+    const ctx = cvs.getContext("2d");
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.save();
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(cx, (padT / H) * cvs.height);
+    ctx.lineTo(cx, ((padT + plotH) / H) * cvs.height);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#fde047";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#040812";
+    ctx.stroke();
+
     const fx = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
     const isIL = /\.(TA|TASE)$/i.test(sym);
     const dispPx = isIL ? (pt.c > 500 ? pt.c / 100 : pt.c) : pt.c;
@@ -74,48 +110,39 @@
     const pct = baseC ? ((pt.c / baseC - 1) * 100) : 0;
     const up = pct >= 0;
 
-    const topBar = svg.parentNode?.querySelector(".finger-date-banner");
+    const topBar = box.querySelector(".finger-date-banner");
     if (topBar) {
       const pHtml = isIL
         ? `<b style="color:#fff">₪${dispPx.toFixed(2)}</b> <small style="color:#38bdf8">($${(dispPx / fx).toFixed(2)})</small>`
         : `<b style="color:#fff">$${dispPx.toFixed(2)}</b> <small style="color:#34d399">(₪${(dispPx * fx).toFixed(2)})</small>`;
       topBar.innerHTML = `<span style="color:#fde047;font-weight:900">📅 ${dtStr || ("נקודה " + (idx + 1))}</span><span style="direction:ltr;unicode-bidi:isolate">${pHtml} <b style="color:${up ? "#30d158" : "#ff453a"}">(${up ? "+" : ""}${pct.toFixed(2)}%)</b></span>`;
     }
-
-    let g = svg.querySelector(".finger-cursor-g");
-    if (!g) {
-      g = document.createElementNS(SVG_NS, "g");
-      g.setAttribute("class", "finger-cursor-g");
-      const line = document.createElementNS(SVG_NS, "line");
-      line.setAttribute("class", "fc-l");
-      line.setAttribute("y1", padT);
-      line.setAttribute("y2", padT + plotH);
-      line.setAttribute("stroke", "#fde047");
-      line.setAttribute("stroke-width", "2");
-      line.setAttribute("stroke-dasharray", "3,3");
-
-      const circle = document.createElementNS(SVG_NS, "circle");
-      circle.setAttribute("class", "fc-c");
-      circle.setAttribute("r", "7");
-      circle.setAttribute("fill", "#fde047");
-      circle.setAttribute("stroke", "#040812");
-      circle.setAttribute("stroke-width", "2");
-
-      g.appendChild(line);
-      g.appendChild(circle);
-      svg.appendChild(g);
-    }
-    g.style.display = "block";
-    g.querySelector(".fc-l").setAttribute("x1", x);
-    g.querySelector(".fc-l").setAttribute("x2", x);
-    g.querySelector(".fc-c").setAttribute("cx", x);
-    g.querySelector(".fc-c").setAttribute("cy", y);
   }
+
+  function handleGlobalMove(ev) {
+    const t = ev.touches ? ev.touches[0] : ev;
+    if (!t) return;
+    for (const id of ["lm-svg", "ic-svg", "csvg"]) {
+      const svg = document.getElementById(id);
+      if (!svg) continue;
+      const r = svg.getBoundingClientRect();
+      if (r.width > 0 && t.clientX >= r.left - 10 && t.clientX <= r.right + 10 && t.clientY >= r.top - 10 && t.clientY <= r.bottom + 10) {
+        if (ev.cancelable) ev.preventDefault();
+        drawOverlayCursor(svg, t.clientX);
+        break;
+      }
+    }
+  }
+
+  window.addEventListener("touchstart", handleGlobalMove, { capture: true, passive: false });
+  window.addEventListener("touchmove", handleGlobalMove, { capture: true, passive: false });
+  window.addEventListener("mousemove", handleGlobalMove, { capture: true });
 
   setInterval(() => {
     ["lm-svg", "ic-svg", "csvg"].forEach(id => {
       const svg = document.getElementById(id);
       if (!svg || !svg.parentNode) return;
+      svg.parentNode.style.position = "relative";
       svg.style.touchAction = "none";
       if (!svg.parentNode.querySelector(".finger-date-banner")) {
         const b = document.createElement("div");
@@ -123,13 +150,6 @@
         b.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:#101930;border:1px solid rgba(250,204,21,0.5);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-family:monospace;font-size:.84rem;color:#e2e8f0;direction:rtl";
         b.innerHTML = "<span>👆 החלק אצבע על הגרף לתאריך ומחיר</span><b style=\"color:#fde047\">--</b>";
         svg.parentNode.insertBefore(b, svg);
-      }
-      if (svg.dataset.cleanTouch !== "1") {
-        svg.dataset.cleanTouch = "1";
-        svg.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); scrubSvg(svg, e.touches[0].clientX); }, { passive: false });
-        svg.addEventListener("touchmove", e => { if (e.cancelable) e.preventDefault(); scrubSvg(svg, e.touches[0].clientX); }, { passive: false });
-        svg.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") scrubSvg(svg, e.clientX); });
-        svg.addEventListener("mousemove", e => scrubSvg(svg, e.clientX));
       }
     });
   }, 400);
