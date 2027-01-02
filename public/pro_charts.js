@@ -60,7 +60,25 @@ const chg=tfChg,clr=tfClr;
       }
       const ly=toY(pts.at(-1).c);
       const ll="<line x1=65 y1="+ly+" x2=705 y2="+ly+" stroke="+clr+" stroke-dasharray=4 /><rect x=4 y="+(ly-9)+" width=58 height=18 rx=4 fill="+clr+" /><text x=33 y="+(ly+4)+" fill=#040812 font-size=10.5 font-weight=900 font-family=monospace text-anchor=middle>$"+pts.at(-1).c.toFixed(2)+"</text>";
-      svg.innerHTML=gr+body+sma+ll;
+      const supY = toY(mn), resY = toY(mx);
+      const srLines = "<line x1=65 y1="+resY+" x2=705 y2="+resY+" stroke=#ff453a stroke-dasharray=2,4 opacity=0.65 /><text x=700 y="+(resY-4)+" fill=#ff453a font-size=9.5 font-family=monospace text-anchor=end>התנגדות $"+mx.toFixed(2)+"</text>" +
+                      "<line x1=65 y1="+supY+" x2=705 y2="+supY+" stroke=#30d158 stroke-dasharray=2,4 opacity=0.65 /><text x=700 y="+(supY-4)+" fill=#30d158 font-size=9.5 font-family=monospace text-anchor=end>תמיכה $"+mn.toFixed(2)+"</text>";
+      const chGrp = "<g id=\""+id+"-ch\" style=\"display:none\"><line id=\""+id+"-cx\" y1=20 y2=190 stroke=#facc15 stroke-dasharray=3 /><line id=\""+id+"-cy\" x1=65 x2=705 stroke=#facc15 stroke-dasharray=3 /><rect x=72 y=6 width=230 height=22 rx=6 fill=#0f172a stroke=#facc15 /><text id=\""+id+"-ct\" x=187 y=21 fill=#ffffff font-size=10.5 font-family=monospace font-weight=900 text-anchor=middle></text></g>";
+      svg.innerHTML = gr + srLines + body + sma + ll + chGrp;
+      svg.onmousemove = svg.ontouchmove = function(ev) {
+        const rc = svg.getBoundingClientRect();
+        const cx0 = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const rx = ((cx0 - rc.left) / rc.width) * 720;
+        const idx = Math.max(0, Math.min(pts.length - 1, Math.round((rx - 68 - w / 2) / w)));
+        const pt = pts[idx]; if (!pt) return;
+        const x = 68 + idx * w + w / 2, y = toY(pt.c);
+        const g = document.getElementById(id + "-ch"); if (!g) return;
+        g.style.display = "block";
+        document.getElementById(id + "-cx").setAttribute("x1", x); document.getElementById(id + "-cx").setAttribute("x2", x);
+        document.getElementById(id + "-cy").setAttribute("y1", y); document.getElementById(id + "-cy").setAttribute("y2", y);
+        document.getElementById(id + "-ct").textContent = "C:$" + pt.c.toFixed(2) + " | H:$" + pt.h.toFixed(2) + " | L:$" + pt.l.toFixed(2);
+      };
+      svg.onmouseleave = svg.ontouchend = () => { const g = document.getElementById(id + "-ch"); if (g) g.style.display = "none"; };
     }catch(e){}
   };
   setInterval(()=>{bar("csvg","pro-chart-bar");bar("ic-svg","inline-pro-bar");},400);

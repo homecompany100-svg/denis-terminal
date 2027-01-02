@@ -17,7 +17,7 @@
     if (activePanel) {
       activePanel.insertBefore(box, activePanel.firstChild);
       box.style.display = "block";
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      box.style.setProperty("display", "block", "important"); setTimeout(() => { box.scrollIntoView({ behavior: "smooth", block: "start" }); window.scrollBy(0, -12); }, 100);
     }
     const fxRate = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
     try {

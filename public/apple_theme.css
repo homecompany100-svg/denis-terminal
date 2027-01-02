@@ -46,3 +46,7 @@ html, body { background: #000000 !important; color: #ffffff !important; font-fam
 #cards .card { width: 100% !important; min-width: 0 !important; margin: 0 !important; box-sizing: border-box !important; }
 
 @media (min-width: 768px) { .tabs { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 8px !important; width: 100% !important; box-sizing: border-box !important; } .tabs .tab-btn { width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 10px 8px !important; font-size: 0.84rem !important; text-align: center !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; } }
+
+#csvg, #ic-svg { display: block !important; width: 100% !important; min-height: 235px !important; height: auto !important; touch-action: pan-y !important; }
+#inline-stock-chart-box { position: relative !important; z-index: 50 !important; display: block !important; width: 100% !important; box-sizing: border-box !important; }
+@media (max-width: 767px) { #pro-chart-bar, #inline-pro-bar { gap: 4px !important; padding: 6px !important; } #pro-chart-bar button, #inline-pro-bar button { padding: 5px 7px !important; font-size: 0.72rem !important; } }
