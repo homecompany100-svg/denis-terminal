@@ -3,7 +3,7 @@
   const MODES=[{id:"candles",lbl:"🕯️ נרות"},{id:"area",lbl:"📈 קו"},{id:"bars",lbl:"📊 עמודות"},{id:"ha",lbl:"🔥 Heikin"}];
   const st={csvg:{r:"1d",i:"5m",m:"area",sma:true},"ic-svg":{r:"1d",i:"5m",m:"area",sma:true}};
   const bSt=(a,b)=>"background:"+(a?"#2c2c2e":"transparent")+";color:"+(a?"#fff":"#8e8e93")+";border:1px solid "+(a?b:"transparent")+";padding:4px 8px;border-radius:7px;font-family:monospace;font-weight:800;font-size:.73rem;cursor:pointer";
-  function bar(svgId,barId){
+  function bar(svgId,barId){ const bEl=document.getElementById(barId); if(bEl && bEl.dataset.ready==="1") return;
     const svg=document.getElementById(svgId);
     if(!svg||document.getElementById(barId))return;
     const s=st[svgId],d=document.createElement("div");
@@ -81,7 +81,7 @@ const chg=tfChg,clr=tfClr;
       svg.onmouseleave = svg.ontouchend = () => { const g = document.getElementById(id + "-ch"); if (g) g.style.display = "none"; };
     }catch(e){}
   };
-  setInterval(()=>{bar("csvg","pro-chart-bar");bar("ic-svg","inline-pro-bar");},400);
+  setInterval(()=>{bar("csvg","pro-chart-bar");const b1=document.getElementById("pro-chart-bar");if(b1)b1.dataset.ready="1";bar("ic-svg","inline-pro-bar");const b2=document.getElementById("inline-pro-bar");if(b2)b2.dataset.ready="1";},400);
   setInterval(()=>{
     if(typeof window.live==="function"&&!window.live._ok){const o=window.live;window.live=function(sym){const r=o.apply(this,arguments);setTimeout(()=>window.renderProChart(window._curSym||sym||"NVDA","csvg"),100);return r;};window.live._ok=true;}
     if(typeof window.openStockChart==="function"&&!window.openStockChart._ok){const o=window.openStockChart;window.openStockChart=async function(sym){await o.apply(this,arguments);bar("ic-svg","inline-pro-bar");window.renderProChart(sym,"ic-svg");};window.openStockChart._ok=true;}

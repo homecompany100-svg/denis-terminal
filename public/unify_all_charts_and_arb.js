@@ -1,5 +1,5 @@
 (function () {
-  function showInlineChartAboveSymbols(sym) {
+  function showChartAboveSymbols(sym) {
     const s = (sym || window._curSym || "NVDA").toUpperCase().trim();
     window._curSym = s;
     const isMobile = window.innerWidth <= 900;
@@ -10,17 +10,19 @@
       return;
     }
 
-    // מיקום ופתיחת הגרף המוטמע מעל טבלת הסמלים בוול סטריט
-    const box = document.getElementById("inline-stock-chart-box");
+    const csvg = document.getElementById("csvg");
+    const mainCard = csvg ? csvg.closest(".card, section, div") : null;
     const watchSec = document.getElementById("v-watch");
-    if (box && watchSec && box.parentElement !== watchSec) {
-      watchSec.insertBefore(box, watchSec.firstChild);
+    if (mainCard && watchSec && mainCard.parentElement !== watchSec) {
+      watchSec.insertBefore(mainCard, watchSec.firstChild);
     }
-    if (box) {
-      box.style.display = "block";
-    }
+    if (mainCard) mainCard.style.display = "block";
+    const icBox = document.getElementById("inline-stock-chart-box");
+    if (icBox) icBox.style.display = "block";
+
     if (typeof window.renderProChart === "function") {
-      window.renderProChart(s, "ic-svg");
+      if (csvg) window.renderProChart(s, "csvg");
+      if (document.getElementById("ic-svg")) window.renderProChart(s, "ic-svg");
     }
     setTimeout(() => {
       if (typeof window.renderUniversalArbitrage === "function") {
@@ -28,29 +30,27 @@
       }
     }, 150);
   }
-  window.openUnifiedProChart = showInlineChartAboveSymbols;
+  window.openUnifiedProChart = showChartAboveSymbols;
 
-  // הצגה אוטומטית של הגרף מעל הסמלים בוול סטריט בעליית העמוד במחשב
   window.addEventListener("load", () => {
     setTimeout(() => {
       if (window.innerWidth > 900 && !document.body.classList.contains("il-market-active")) {
-        showInlineChartAboveSymbols(window._curSym || "NVDA");
+        showChartAboveSymbols(window._curSym || "NVDA");
       }
     }, 600);
   });
 
-  // יירוט לחיצה על כל מניה להצגה מיידית בגרף שמעל הסמלים
   document.addEventListener("click", function (ev) {
-    if (ev.target.closest("button, input, select, a, .tab-btn, #bull-search-modal, #inline-stock-chart-box, #leumi-mobile-modal")) return;
+    if (ev.target.closest("button, input, select, a, .tab-btn, #bull-search-modal, #inline-stock-chart-box, #leumi-mobile-modal, #pro-chart-bar, #inline-pro-bar")) return;
     const row = ev.target.closest("tr, .card");
-    if (!row) return;
+    if (!row || row.contains(document.getElementById("csvg"))) return;
     const symEl = row.querySelector("b, .sym, td:first-child");
     const raw = (symEl?.textContent || "").trim();
     const match = raw.match(/\b([A-Z]{1,6}(?:\.TA)?)\b/);
     if (match && match[1] && !["USD", "EUR", "ILS", "DOW", "NDX"].includes(match[1])) {
       ev.preventDefault();
       ev.stopPropagation();
-      showInlineChartAboveSymbols(match[1]);
+      showChartAboveSymbols(match[1]);
     }
   }, true);
 })();
