@@ -66,3 +66,6 @@ body::before {
 }
 
 .tabs .tab-btn:hover { border-color: #facc15 !important; color: #facc15 !important; }
+
+body { background: transparent !important; }
+.panel, #view-arb, #view-ext, #v-watch, #v-div, #v-sec, #v-ai, #v-gem, #v-mag7 { background: rgba(10, 18, 38, 0.84) !important; backdrop-filter: blur(12px) !important; }
