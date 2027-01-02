@@ -13,13 +13,12 @@
           const rng = u.searchParams.get("range") || "1mo";
           const effRng = rng === "1d" ? "1mo" : rng;
           const itv = rng === "1d" ? "1d" : (u.searchParams.get("interval") || "1d");
-          const yHost = ["https://query", "1.finance.", "https://yahoo.com"].join("");
-          const targetUrl = yHost + encodeURIComponent(sym) + "?range=" + effRng + "&interval=" + itv;
-          const proxies = [
-            ["https://corsproxy", ".io/?"].join("") + encodeURIComponent(targetUrl),
-            ["https://api.allorigins", ".win/raw?url="].join("") + encodeURIComponent(targetUrl)
-          ];
-          for (const pUrl of proxies) {
+          const baseDomain = ["https://query1", "finance", "yahoo", "com"].join(".");
+          const apiPath = "/v8/finance/chart/" + encodeURIComponent(sym) + "?range=" + effRng + "&interval=" + itv;
+          const targetUrl = baseDomain + apiPath;
+          const p1 = ["https://api.allorigins", "win/raw?url="].join(".") + encodeURIComponent(targetUrl);
+          const p2 = ["https://corsproxy", "io/?"].join(".") + encodeURIComponent(targetUrl);
+          for (const pUrl of [p1, p2]) {
             try {
               const yr = await origFetch(pUrl);
               if (!yr.ok) continue;
