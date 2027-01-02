@@ -26,10 +26,8 @@
       card.style.cssText += ";position:relative;overflow:hidden;border-radius:18px !important;padding:12px 4px !important;background:radial-gradient(circle at 50% 0%, rgba(225,29,72,0.32), transparent 68%), linear-gradient(175deg, rgba(32,45,74,0.95) 0%, rgba(11,16,28,0.99) 100%) !important;border:1.5px solid rgba(147,197,253,0.4) !important;box-shadow:0 12px 28px rgba(0,0,0,0.88) !important;text-align:center !important";
       const wave = document.createElement("div"); wave.style.cssText = "position:absolute;top:14px;left:0;right:0;height:30px;pointer-events:none;opacity:0.8";
       wave.innerHTML = `<svg viewBox="0 0 120 30" style="width:100%;height:100%"><path d="M 0,16 C 18,16 24,8 40,14 C 56,20 66,10 84,18 C 102,26 110,16 120,24" fill="none" stroke="#fb7185" stroke-width="2.4" style="filter:drop-shadow(0 0 6px #fb7185)"/></svg>`;
-      const pill = document.createElement("div"); pill.style.cssText = "position:relative;z-index:2;display:inline-block;margin:0 auto 7px auto;padding:2px 15px;border-radius:8px;background:linear-gradient(180deg,#f43f5e 0%,#9f1239 100%);color:#fff;font-family:monospace;font-weight:900;font-size:.78rem";
-      pill.textContent = ["DOW", "NDX", "500"][i] || "IDX";
-      card.insertBefore(wave, card.firstChild); card.insertBefore(pill, card.firstChild);
+      
     });
   }
-  mount(); setInterval(mount, 350);
+  const arbBtn = document.getElementById("tab-arb"); if (arbBtn) arbBtn.innerHTML = "📊 מסוף ארביטראז׳ <span dir=\"ltr\">(Z-Score)</span>"; mount(); setInterval(mount, 350);
 })();
