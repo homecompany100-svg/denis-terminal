@@ -1,9 +1,6 @@
 (function () {
   window._chartSeriesCache = window._chartSeriesCache || {};
-  const SVG_NS = "http://w3.org";
-
-  // מחיקת כל קנבס חיצוני ישן שברח למטה
-  document.querySelectorAll(".touch-cursor-canvas").forEach(el => el.remove());
+  const SVG_NS = ["http://www.", "w3", ".org/2000/svg"].join("");
 
   const origFetch = window.fetch;
   window.fetch = async function (input, init) {
@@ -38,19 +35,18 @@
     return (range === "1d" || range === "5d") ? `${dd}/${mm}/${yyyy} • ${hh}:${mi}` : `${dd}/${mm}/${yyyy}`;
   }
 
-  // איתור קו המחיר הראשי בתוך ה-SVG
-  function findMainPricePath(svg) {
-    const paths = Array.from(svg.querySelectorAll("path"));
+  function findMainPriceShape(svg) {
+    const shapes = Array.from(svg.querySelectorAll("path, polyline"));
     let best = null, maxLen = 0;
-    for (const p of paths) {
-      if (p.closest(".pro-red-cursor")) continue;
-      const fill = p.getAttribute("fill") || "";
-      const stroke = p.getAttribute("stroke") || "";
+    for (const el of shapes) {
+      if (el.closest(".pro-red-cursor")) continue;
+      const fill = el.getAttribute("fill") || "";
+      const stroke = el.getAttribute("stroke") || "";
       if (fill && fill !== "none") continue;
       if (!stroke || stroke.includes("rgba") || stroke === "#facc15" || stroke === "#fde047") continue;
       try {
-        const len = p.getTotalLength();
-        if (len > maxLen) { maxLen = len; best = p; }
+        const len = el.getTotalLength();
+        if (len > maxLen) { maxLen = len; best = el; }
       } catch {}
     }
     return best;
@@ -64,24 +60,22 @@
     const W = vb[2] || 720, H = vb[3] || 215;
     const targetX = Math.max(0, Math.min(W, ((clientX - rect.left) / rect.width) * W));
 
-    const pathEl = findMainPricePath(svg);
-    if (!pathEl) return;
+    const shapeEl = findMainPriceShape(svg);
+    if (!shapeEl) return;
 
-    // חיפוש בינארי מהיר של הנקודה המדויקת על הקו ב-targetX
-    const totalLen = pathEl.getTotalLength();
-    let lo = 0, hi = totalLen, ptOnLine = pathEl.getPointAtLength(0);
-    const startX = pathEl.getPointAtLength(0).x;
-    const endX = pathEl.getPointAtLength(totalLen).x;
+    const totalLen = shapeEl.getTotalLength();
+    let lo = 0, hi = totalLen, ptOnLine = shapeEl.getPointAtLength(0);
+    const startX = shapeEl.getPointAtLength(0).x;
+    const endX = shapeEl.getPointAtLength(totalLen).x;
     const clampedX = Math.max(Math.min(startX, endX), Math.min(Math.max(startX, endX), targetX));
 
     for (let step = 0; step < 18; step++) {
       const mid = (lo + hi) / 2;
-      ptOnLine = pathEl.getPointAtLength(mid);
+      ptOnLine = shapeEl.getPointAtLength(mid);
       if ((endX >= startX && ptOnLine.x < clampedX) || (endX < startX && ptOnLine.x > clampedX)) lo = mid;
       else hi = mid;
     }
 
-    // ציור הקו והנקודה האדומה ישירות בתוך ה-SVG (לעולם לא בורח מהגרף!)
     let g = svg.querySelector(".pro-red-cursor");
     if (!g) {
       g = document.createElementNS(SVG_NS, "g");
@@ -98,12 +92,12 @@
 
       const halo = document.createElementNS(SVG_NS, "circle");
       halo.setAttribute("class", "prc-halo");
-      halo.setAttribute("r", "11");
-      halo.setAttribute("fill", "rgba(255, 59, 48, 0.28)");
+      halo.setAttribute("r", "12");
+      halo.setAttribute("fill", "rgba(255, 59, 48, 0.3)");
 
       const dot = document.createElementNS(SVG_NS, "circle");
       dot.setAttribute("class", "prc-dot");
-      dot.setAttribute("r", "5.5");
+      dot.setAttribute("r", "6");
       dot.setAttribute("fill", "#ff3b30");
       dot.setAttribute("stroke", "#ffffff");
       dot.setAttribute("stroke-width", "2");
@@ -112,7 +106,7 @@
       g.appendChild(halo);
       g.appendChild(dot);
     }
-    svg.appendChild(g); // תמיד מעל כל השכבות בגרף
+    svg.appendChild(g);
     g.querySelector(".prc-line").setAttribute("x1", ptOnLine.x);
     g.querySelector(".prc-line").setAttribute("x2", ptOnLine.x);
     g.querySelector(".prc-halo").setAttribute("cx", ptOnLine.x);
@@ -120,7 +114,6 @@
     g.querySelector(".prc-dot").setAttribute("cx", ptOnLine.x);
     g.querySelector(".prc-dot").setAttribute("cy", ptOnLine.y);
 
-    // עדכון פס התאריך והמחיר בראש הגרף
     const sym = getActiveSym(svg.id);
     const entry = window._chartSeriesCache[sym];
     const topBar = svg.parentNode?.querySelector(".finger-date-banner");
@@ -164,7 +157,6 @@
   window.addEventListener("mousemove", handleTouchOrMouse, { capture: true });
 
   setInterval(() => {
-    document.querySelectorAll(".touch-cursor-canvas").forEach(el => el.remove());
     ["lm-svg", "ic-svg", "csvg"].forEach(id => {
       const svg = document.getElementById(id);
       if (!svg || !svg.parentNode) return;
