@@ -1,7 +1,7 @@
 (function () {
   const CACHE = {};
 
-  function renderPhotorealisticFlag(type, w, h, freq, amp) {
+  function renderSubtleFlag(type, w, h, freq, amp) {
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
     const ctx = c.getContext("2d");
@@ -11,16 +11,15 @@
     const sctx = src.getContext("2d");
 
     if (type === "IL") {
-      sctx.fillStyle = "#f4f6f9";
+      sctx.fillStyle = "#e2e8f0";
       sctx.fillRect(0, 0, w, h);
       sctx.fillStyle = "#0038b8";
-      sctx.fillRect(0, h * 0.145, w, h * 0.13);
-      sctx.fillRect(0, h * 0.725, w, h * 0.13);
+      sctx.fillRect(0, h * 0.15, w, h * 0.12);
+      sctx.fillRect(0, h * 0.73, w, h * 0.12);
 
-      const cx = w * 0.48, cy = h * 0.5, r = h * 0.21;
+      const cx = w * 0.5, cy = h * 0.5, r = h * 0.2;
       sctx.strokeStyle = "#0038b8";
-      sctx.lineWidth = Math.max(4, h * 0.036);
-      sctx.lineJoin = "miter";
+      sctx.lineWidth = Math.max(3.5, h * 0.032);
       for (let t = 0; t < 2; t++) {
         sctx.beginPath();
         for (let i = 0; i < 3; i++) {
@@ -32,85 +31,70 @@
         sctx.stroke();
       }
     } else {
-      // דגל ארצות הברית (13 פסים + קנטון כחול וכוכבים)
       const stripeH = h / 13;
       for (let i = 0; i < 13; i++) {
-        sctx.fillStyle = (i % 2 === 0) ? "#b91c1c" : "#f4f6f9";
+        sctx.fillStyle = (i % 2 === 0) ? "#b91c1c" : "#e2e8f0";
         sctx.fillRect(0, i * stripeH, w, stripeH + 0.5);
       }
       const cantW = w * 0.42, cantH = stripeH * 7;
       sctx.fillStyle = "#172554";
       sctx.fillRect(0, 0, cantW, cantH);
-
       sctx.fillStyle = "#ffffff";
-      const rows = 5, cols = 6;
-      for (let r = 0; r < rows; r++) {
-        for (let col = 0; col < cols; col++) {
-          const sx = (col + 0.6) * (cantW / cols);
-          const sy = (r + 0.6) * (cantH / rows);
+      for (let r = 0; r < 5; r++) {
+        for (let col = 0; col < 6; col++) {
           sctx.beginPath();
-          sctx.arc(sx, sy, Math.max(1.5, h * 0.015), 0, Math.PI * 2);
+          sctx.arc((col + 0.6) * (cantW / 6), (r + 0.6) * (cantH / 5), Math.max(1.4, h * 0.014), 0, Math.PI * 2);
           sctx.fill();
         }
       }
     }
 
-    // עיוות קפלי בד 3D + טקסטורת אריגה + תאורה פוטו-ריאליסטית קבועה
     const imgData = ctx.createImageData(w, h);
     const srcData = sctx.getImageData(0, 0, w, h).data;
     const out = imgData.data;
 
     for (let x = 0; x < w; x++) {
       const nx = x / w;
-      const wave = Math.sin(nx * freq * Math.PI) * amp + Math.sin(nx * (freq * 1.9) * Math.PI + 0.8) * (amp * 0.28);
-      const slope = Math.cos(nx * freq * Math.PI) * freq * 0.55 + Math.cos(nx * (freq * 1.9) * Math.PI + 0.8) * (freq * 0.3);
-
-      const shade = Math.max(0.45, Math.min(1.18, 0.85 + slope * 0.28));
-      const sheen = slope > 0.4 ? Math.pow(slope - 0.4, 1.5) * 38 : 0;
-
-      const topEdge = amp * 1.45 + wave;
-      const botEdge = h - amp * 1.45 + wave;
+      const wave = Math.sin(nx * freq * Math.PI) * amp;
+      const slope = Math.cos(nx * freq * Math.PI) * freq * 0.45;
+      const shade = Math.max(0.55, Math.min(1.12, 0.88 + slope * 0.22));
+      const topEdge = amp * 1.3 + wave;
+      const botEdge = h - amp * 1.3 + wave;
       const ribbonH = botEdge - topEdge;
-      const edgeFade = Math.min(1, Math.min(nx * 10, (1 - nx) * 8));
+      const edgeFade = Math.pow(Math.sin(nx * Math.PI), 0.65);
 
       for (let y = 0; y < h; y++) {
         const idx = (y * w + x) * 4;
         if (y < topEdge || y > botEdge) { out[idx + 3] = 0; continue; }
-
         const vRatio = (y - topEdge) / ribbonH;
         const sy = Math.min(h - 1, Math.max(0, Math.floor(vRatio * h)));
         const sIdx = (sy * w + x) * 4;
+        const vFade = Math.pow(Math.sin(vRatio * Math.PI), 0.35);
 
-        const weave = ((x + y) % 2 === 0 ? 1.015 : 0.985) * (Math.sin(y * 0.9) * 0.012 + 1);
-        const borderAo = 1 - Math.pow(Math.abs(vRatio - 0.5) * 1.95, 4) * 0.22;
-
-        const mult = shade * weave * borderAo;
-        out[idx]     = Math.min(255, srcData[sIdx] * mult + sheen);
-        out[idx + 1] = Math.min(255, srcData[sIdx + 1] * mult + sheen);
-        out[idx + 2] = Math.min(255, srcData[sIdx + 2] * mult + sheen * 1.05);
-        out[idx + 3] = Math.round(255 * edgeFade);
+        out[idx]     = Math.min(255, srcData[sIdx] * shade);
+        out[idx + 1] = Math.min(255, srcData[sIdx + 1] * shade);
+        out[idx + 2] = Math.min(255, srcData[sIdx + 2] * shade);
+        out[idx + 3] = Math.round(255 * edgeFade * vFade);
       }
     }
     ctx.putImageData(imgData, 0, 0);
     return c.toDataURL("image/png");
   }
 
-  function getFlagSet(mode) {
+  function getSet(mode) {
     if (!CACHE[mode]) {
       CACHE[mode] = {
-        top: renderPhotorealisticFlag(mode, 640, 280, 2.8, 22),
-        side: renderPhotorealisticFlag(mode, 520, 250, 2.5, 20),
-        hdr: renderPhotorealisticFlag(mode, 460, 200, 2.6, 16)
+        corner: renderSubtleFlag(mode, 540, 240, 2.2, 18),
+        hdr: renderSubtleFlag(mode, 420, 180, 2.4, 14)
       };
     }
     return CACHE[mode];
   }
 
-  function syncDualCountryFlags() {
+  function syncSubtleFlags() {
     const mode = document.body.classList.contains("il-market-active") ? "IL" : "US";
-    const set = getFlagSet(mode);
+    const set = getSet(mode);
 
-    // 1. דגל בד ריאליסטי קבוע ליד הלוגו בראש הכרטיס
     const header = document.getElementById("exact-header");
     if (header) {
       header.style.position = "relative";
@@ -122,17 +106,29 @@
       if (!hdrFlag) {
         hdrFlag = document.createElement("img");
         hdrFlag.id = "dual-header-logo-flag";
-        hdrFlag.style.cssText = "position:absolute;top:-12px;left:-24px;width:300px;height:145px;object-fit:contain;pointer-events:none;z-index:1;transform:rotate(-8deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,0.92));opacity:0.28";
+        hdrFlag.style.cssText = "position:absolute;top:-10px;left:-18px;width:270px;height:130px;object-fit:contain;pointer-events:none;z-index:1;transform:rotate(-7deg);opacity:0.22";
         header.insertBefore(hdrFlag, header.firstChild);
       }
-      if (hdrFlag.dataset.mode !== mode) {
-        hdrFlag.dataset.mode = mode;
-        hdrFlag.src = set.hdr;
-      }
+      if (hdrFlag.dataset.mode !== mode) { hdrFlag.dataset.mode = mode; hdrFlag.src = set.hdr; }
     }
 
-    const oldBg = document.getElementById("dual-3d-ribbons-layer"); if (oldBg) oldBg.remove();
+    let wrap = document.getElementById("dual-3d-ribbons-layer");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "dual-3d-ribbons-layer";
+      wrap.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden";
+      wrap.innerHTML = `
+        <img id="dr-c1" style="position:absolute;top:-25px;left:-55px;width:340px;height:155px;transform:rotate(-24deg);opacity:0.13;filter:blur(0.5px)">
+        <img id="dr-c2" style="position:absolute;bottom:-20px;right:-55px;width:360px;height:165px;transform:rotate(-22deg);opacity:0.12;filter:blur(0.5px)">
+      `;
+      document.body.insertBefore(wrap, document.body.firstChild);
+    }
+    if (wrap.dataset.mode !== mode) {
+      wrap.dataset.mode = mode;
+      document.getElementById("dr-c1").src = set.corner;
+      document.getElementById("dr-c2").src = set.corner;
+    }
   }
 
-  setInterval(syncDualCountryFlags, 250);
+  setInterval(syncSubtleFlags, 300);
 })();
