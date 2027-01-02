@@ -12,14 +12,22 @@ let cache = { at: 0, data: null };
 
 
 async function fetchTrueLive247(sym) {
-  const res0 = await fetchSym(sym, "1d", "1m", "&includePrePost=true");
-  const m = res0.meta, q = res0.indicators.quote[0];
-  const pts = (res0.timestamp||[]).map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number");
-  const lastCandlePx = pts.length ? pts.at(-1).c : 0;
-  let extPx = m.overnightMarketPrice || m.postMarketPrice || m.preMarketPrice || lastCandlePx || m.regularMarketPrice || 0;
-  const regPx = m.regularMarketPrice || extPx;
-  const prevPx = m.chartPreviousClose || regPx;
-  return { m, pts, livePx: extPx, regPx, prevPx };
+  const resDaily = await fetchSym(sym, "5d", "1d", "&includePrePost=true");
+  const md = resDaily.meta;
+  const regPx = Number(md.regularMarketPrice) || 0;
+  const prevPx = Number(md.chartPreviousClose || md.previousClose) || regPx;
+
+  let pts = [], livePx = regPx;
+  try {
+    const res1d = await fetchSym(sym, "1d", "5m", "&includePrePost=true");
+    const q = res1d.indicators.quote[0];
+    pts = (res1d.timestamp||[]).map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number" && x.c > 0);
+    if (pts.length) livePx = pts.at(-1).c;
+  } catch {}
+  if (md.postMarketPrice) livePx = Number(md.postMarketPrice);
+  else if (md.preMarketPrice) livePx = Number(md.preMarketPrice);
+
+  return { m: md, pts, livePx: livePx || regPx, regPx, prevPx };
 }
 
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
