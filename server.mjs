@@ -42,16 +42,45 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
   const cleanExtra = /\.TA$/i.test(cleanSym) ? "" : extra;
   const h1 = ["https://query", "2.finance.", "yahoo.com"].join("");
   const h2 = ["https://query", "1.finance.", "yahoo.com"].join("");
+  const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+
   for (const h of [h1, h2]) {
     try {
       const r = await fetch(h + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra, {
-        headers: { "user-agent": "Mozilla/5.0", "accept": "application/json" }
+        headers: { "user-agent": ua, "accept": "*/*", "accept-language": "en-US,en;q=0.9" }
       });
-      if (!r.ok) continue;
-      const j = await r.json();
-      if (j?.chart?.result?.[0]) return j.chart.result[0];
+      if (r.ok) {
+        const j = await r.json();
+        if (j?.chart?.result?.[0]) return j.chart.result[0];
+      }
     } catch {}
   }
+
+  // גיבוי מובטח עבור מניות ומדדים מ-Stooq כששרת הענן מוגבל ב-Yahoo
+  try {
+    const stooqSym = cleanSym.toLowerCase();
+    const sr = await fetch("https://stooq.com" + stooqSym + "&i=d", { headers: { "user-agent": ua } });
+    if (sr.ok) {
+      const csv = (await sr.text()).trim().split("\n");
+      if (csv.length > 2) {
+        const rows = csv.slice(1).map(l => l.split(",")).filter(c => c.length >= 5 && !isNaN(parseFloat(c[4])));
+        const recent = rows.slice(-60);
+        if (recent.length) {
+          const ts = recent.map(c => Math.floor(new Date(c[0]).getTime() / 1000));
+          const closes = recent.map(c => parseFloat(c[4]));
+          const opens = recent.map(c => parseFloat(c[1]));
+          const highs = recent.map(c => parseFloat(c[2]));
+          const lows = recent.map(c => parseFloat(c[3]));
+          const lastC = closes.at(-1), prevC = closes.length > 1 ? closes.at(-2) : lastC;
+          return {
+            meta: { regularMarketPrice: lastC, chartPreviousClose: prevC, regularMarketDayHigh: highs.at(-1), regularMarketDayLow: lows.at(-1) },
+            timestamp: ts,
+            indicators: { quote: [{ open: opens, high: highs, low: lows, close: closes }] }
+          };
+        }
+      }
+    }
+  } catch {}
   return null;
 }
 
