@@ -100,11 +100,19 @@
   // הגדלת סמל השור המוזהב ל-68px וחיבור הלחיצה לחיפוש המקצועי
   setInterval(() => {
     const bull = document.getElementById("master-bull-logo");
-    if (bull && bull.dataset.proSearch !== "1") {
-      bull.dataset.proSearch = "1";
-      bull.style.width = "68px";
-      bull.style.height = "68px";
+    if (bull && bull.dataset.proSearch !== "2") {
+      bull.dataset.proSearch = "2";
+      bull.style.width = "78px";
+      bull.style.height = "78px";
+      bull.style.flexShrink = "0";
+      bull.style.cursor = "pointer";
       bull.title = "לחץ לחיפוש מניות והוספה לרשימת המעקב";
+      const oldBadge = bull.querySelector("span");
+      if (oldBadge) oldBadge.remove();
+      const badge = document.createElement("span");
+      badge.style.cssText = "position:absolute;bottom:-5px;left:-6px;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,#fef08a,#eab308);color:#090d16;font-size:11px;font-weight:900;display:inline-flex;align-items:center;gap:2px;box-shadow:0 3px 10px rgba(0,0,0,.85);border:1.5px solid #0f172a;pointer-events:none";
+      badge.innerHTML = "🔍<span>חיפוש</span>";
+      bull.appendChild(badge);
       bull.onclick = openBullSearchModal;
     }
   }, 400);
