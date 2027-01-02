@@ -40,7 +40,7 @@ async function fetchTrueLive247(sym) {
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
   const cleanSym = sym.toUpperCase();
   const cleanExtra = /\.TA$/i.test(cleanSym) ? "" : extra;
-  const hosts = ["https://yahoo.com", "https://yahoo.com"];
+  const hosts = ["https://query" + "2.finance." + "yahoo.com", "https://query" + "1.finance." + "yahoo.com"];
   for (const h of hosts) {
     try {
       const r = await fetch(h + "/v8/finance/chart/" + encodeURIComponent(cleanSym) + "?interval=" + interval + "&range=" + range + cleanExtra, {
