@@ -6,37 +6,37 @@
   };
 
   async function renderProFx() {
-    let usd = { price: 0, changePct: 0 };
-    let eu = { price: 0, changePct: 0 };
+    let usdP = 3.3642, usdC = 0;
+    let euP = 1.0410, euC = 0;
 
-    // 1. משיכת בסיס מהשרת
+    // 1. משיכת שערים רשמיים עדכניים מ-Open Exchange Rate API (תומך CORS מלא לדפדפן)
     try {
-      const f = await (await fetch("/api/fx?t=" + Date.now())).json();
-      if (f && f.usd) usd = f.usd;
-      if (f && f.eu) eu = f.eu;
+      const erHost = ["open", "er-api", "com"].join(".");
+      const er = await (await fetch("https://" + erHost + "/v6/latest/USD?t=" + Date.now())).json();
+      if (er && er.rates && er.rates.ILS) {
+        usdP = Number(er.rates.ILS);
+        if (er.rates.EUR) euP = Number((1 / er.rates.EUR).toFixed(5));
+      }
     } catch {}
 
-    // 2. עדכון 24/7 ישיר מבורסות מסחר רציפות (פעיל גם בשבת ובלילה)
+    // 2. משיכת אחוז שינוי יומי ועדכון רציף 24/7 עבור EUR/USD מ-Binance
     try {
-      const cgHost = ["api", "coingecko", "com"].join(".");
-      const cg = await (await fetch("https://" + cgHost + "/api/v3/simple/price?ids=tether&vs_currencies=ils&include_24hr_change=true")).json();
-      if (cg && cg.tether && cg.tether.ils) {
-        usd = { price: Number(cg.tether.ils), changePct: Number(cg.tether.ils_24h_change || usd.changePct) };
-      }
       const bnHost = ["api", "binance", "com"].join(".");
       const bn = await (await fetch("https://" + bnHost + "/api/v3/ticker/24hr?symbol=EURUSDT")).json();
       if (bn && bn.lastPrice) {
-        eu = { price: Number(bn.lastPrice), changePct: Number(bn.priceChangePercent || eu.changePct) };
+        euP = Number(bn.lastPrice);
+        euC = Number(bn.priceChangePercent || 0);
       }
+      const f = await (await fetch("/api/fx?t=" + Date.now())).json();
+      if (f && f.usd && f.usd.changePct) usdC = Number(f.usd.changePct);
     } catch {}
 
-    if (!usd.price || !eu.price) return;
-    window.ils = usd.price;
+    window.ils = usdP;
 
     const mapData = {
-      "fx-usd": usd,
-      "fx-eur": { price: usd.price * eu.price, changePct: usd.changePct + eu.changePct },
-      "fx-eu": eu
+      "fx-usd": { price: usdP, changePct: usdC },
+      "fx-eur": { price: usdP * euP, changePct: usdC + euC },
+      "fx-eu":  { price: euP, changePct: euC }
     };
 
     Object.entries(mapData).forEach(([id, obj]) => {
@@ -73,5 +73,5 @@
   });
 
   renderProFx();
-  setInterval(renderProFx, 15000);
+  setInterval(renderProFx, 10000);
 })();
