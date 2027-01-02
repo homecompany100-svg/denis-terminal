@@ -117,3 +117,33 @@
     }
   }, 400);
 })();
+
+// הבטחת הגדלה ל-78px והצמדת תג החיפוש על השור בשורה העליונה
+setInterval(function () {
+  var el = document.getElementById("master-bull-logo");
+  if (!el || el.dataset.v3 === "1") return;
+  el.dataset.v3 = "1";
+
+  var wrap = document.createElement("div");
+  wrap.id = "bull-search-wrap";
+  wrap.style.cssText = "position:relative;width:78px;height:78px;flex-shrink:0;cursor:pointer;display:inline-block";
+
+  var img = el.tagName === "IMG" ? el : el.querySelector("img");
+  if (img) {
+    img.style.cssText = "width:78px;height:78px;border-radius:18px;border:2px solid #fde047;box-shadow:0 8px 24px rgba(250,204,21,0.55);object-fit:cover;display:block";
+    wrap.appendChild(img);
+  }
+
+  var tag = document.createElement("span");
+  tag.style.cssText = "position:absolute;bottom:-6px;left:-6px;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#fef08a,#eab308);color:#090d16;font-size:11px;font-weight:900;display:inline-flex;align-items:center;gap:3px;box-shadow:0 4px 12px rgba(0,0,0,0.9);border:1.5px solid #0f172a;z-index:10";
+  tag.innerHTML = "🔍<span>חיפוש</span>";
+  wrap.appendChild(tag);
+
+  wrap.onclick = function () {
+    var m = document.getElementById("bull-search-modal");
+    if (m) { m.style.display = "flex"; }
+    else { el.click(); }
+  };
+
+  el.parentNode.replaceChild(wrap, el);
+}, 300);
