@@ -117,7 +117,7 @@
     const ctx = cvs.getContext("2d");
     ctx.clearRect(0, 0, cvs.width, cvs.height);
     ctx.save();
-    ctx.strokeStyle = "#fde047";
+    ctx.strokeStyle = "rgba(255,59,48,0.8)";
     ctx.lineWidth = 3;
     ctx.setLineDash([6, 6]);
     ctx.beginPath();
@@ -128,10 +128,10 @@
 
     ctx.beginPath();
     ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-    ctx.fillStyle = "#fde047";
+    ctx.fillStyle = "#ff3b30"; ctx.shadowColor = "rgba(255,59,48,0.85)"; ctx.shadowBlur = 12;
     ctx.fill();
     ctx.lineWidth = 4;
-    ctx.strokeStyle = "#040812";
+    ctx.strokeStyle = "#ffffff"; ctx.shadowBlur = 0;
     ctx.stroke();
 
     const fx = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
