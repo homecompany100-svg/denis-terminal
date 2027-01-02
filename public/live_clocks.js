@@ -16,7 +16,16 @@
         <span style="color:#475569">|</span>
         <span>🇺🇸 Wall St: <b id="wc-ny-t" style="font-family:monospace;color:#38bdf8;direction:ltr;display:inline-block;min-width:62px"></b> (<span id="wc-mkt"></span>)</span>
       `;
-      oldClk.parentNode.insertBefore(box, oldClk);
+      const fxBar = oldClk.parentNode;
+   fxBar.style.flexDirection = "column";
+   fxBar.style.alignItems = "flex-end";
+   const cardsRow = document.createElement("div");
+   cardsRow.id = "fx-cards-row";
+   cardsRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;width:100%";
+   ["fx-usd","fx-eur","fx-eu"].forEach(id => { const el = document.getElementById(id); if (el) cardsRow.appendChild(el); });
+   box.style.marginBottom = "6px";
+   fxBar.insertBefore(box, fxBar.firstChild);
+   fxBar.appendChild(cardsRow);
     }
 
     const now = new Date();
