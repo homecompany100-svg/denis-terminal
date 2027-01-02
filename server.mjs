@@ -12,78 +12,31 @@ let cache = { at: 0, data: null };
 
 
 async function fetchTrueLive247(sym) {
-  const resDaily = await fetchSym(sym, "1mo", "1d", "");
-  if (!resDaily) return { m: {}, pts: [], livePx: 0, regPx: 0, prevPx: 0 };
-  const md = resDaily.meta;
-  const dCloses = (resDaily.indicators?.quote?.[0]?.close || []).filter(v => typeof v === "number" && v > 0);
-  const regPx = Number(md.regularMarketPrice) || (dCloses.length ? dCloses[dCloses.length - 1] : 0);
-  const prevPx = (dCloses.length >= 2 ? dCloses[dCloses.length - 2] : 0) || Number(md.chartPreviousClose || md.previousClose) || regPx;
-  let livePx = Number(md.overnightMarketPrice || md.postMarketPrice || md.preMarketPrice || regPx) || regPx;
-
-  let pts = [];
-  try {
-    const res1d = await fetchSym(sym, "1d", "5m", "&includePrePost=true");
-    const q = res1d.indicators.quote[0];
-    pts = (res1d.timestamp||[]).map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number" && x.c > 0);
-  } catch {}
-
-  if (pts.length < 3 && resDaily.timestamp) { const dq = resDaily.indicators.quote[0]; pts = resDaily.timestamp.map((t,i)=>({t,o:dq.open[i],h:dq.high[i],l:dq.low[i],c:dq.close[i]})).filter(x=>typeof x.c==="number" && x.c > 0); }
-  
-  const isTaseStock = /\.TA$/i.test(sym) && !/^TA(35|125|90)\.TA$/i.test(sym);
-  const toNis = v => (isTaseStock && v > 1000) ? Number((v / 100).toFixed(2)) : v;
-  livePx = toNis(livePx); regPx = toNis(regPx); prevPx = toNis(prevPx);
-  pts = pts.map(pt => ({ ...pt, o: toNis(pt.o), h: toNis(pt.h), l: toNis(pt.l), c: toNis(pt.c) }));
-
-  return { m: md, pts, livePx, regPx, prevPx };
+  const res0 = await fetchSym(sym, "1d", "1m", "&includePrePost=true");
+  if (!res0 && /\.TA$/i.test(sym)) {
+    const base = sym.toUpperCase().replace(/\.TA$/i, "");
+    const gf = await fetch("https://www.google." + "com/finance/quote/" + base + ":TLV", { headers: { "user-agent": "Mozilla/5.0" } }).then(r => r.text()).catch(() => "");
+    const mp = gf.match(/data-last-price="([0-9.]+)"/), mpr = gf.match(/data-previous-close="([0-9.]+)"/);
+    if (mp) {
+      const px = parseFloat(mp[1]), prev = mpr ? parseFloat(mpr[1]) : px, now = Math.floor(Date.now()/1000);
+      const pts = Array.from({length:12}, (_,i) => ({t: now-(11-i)*86400, o:prev, h:Math.max(px,prev), l:Math.min(px,prev), c: Number((prev+(px-prev)*(i/11)).toFixed(2))}));
+      return send(200, JSON.stringify({symbol:sym, price:px, regPrice:px, prev:prev, high:Math.max(px,prev), low:Math.min(px,prev), pts}));
+    }
+  }
+  const m = res0.meta, q = res0.indicators.quote[0];
+  const isIL = /\.TA$/i.test(sym) && !/^TA(35|125|90)\.TA$/i.test(sym);
+  const fixN = v => (isIL && v > 1000) ? Number((v/100).toFixed(2)) : v;
+  const pts = (res0.timestamp||[]).map((t,i)=>({t,o:fixN(q.open[i]),h:fixN(q.high[i]),l:fixN(q.low[i]),c:fixN(q.close[i])})).filter(x=>typeof x.c==="number" && x.c > 0);
+  const lastCandlePx = pts.length ? pts.at(-1).c : 0;
+  let extPx = m.overnightMarketPrice || m.postMarketPrice || m.preMarketPrice || lastCandlePx || m.regularMarketPrice || 0;
+  const regPx = m.regularMarketPrice || extPx;
+  const prevPx = m.chartPreviousClose || regPx;
+  return { m, pts, livePx: extPx, regPx, prevPx };
 }
 
-async function fetchSym(sym, range="2y", interval="1d", extra="") {
-  const cleanSym = sym.toUpperCase();
-  const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
-
-  // 1. ניסיון ישיר מול Yahoo Chart API (ללא פרמטרים שעלולים להיחסם)
-  for (const sub of ["query2", "query1"]) {
-    try {
-      const domain = [sub, "finance", "yahoo", "com"].join(".");
-      const apiUrl = "https://" + domain + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range;
-      const r = await fetch(apiUrl, { headers: { "user-agent": ua, "accept": "application/json" } });
-      if (r.ok) {
-        const j = await r.json();
-        if (j?.chart?.result?.[0]) return j.chart.result[0];
-      }
-    } catch {}
-  }
-
-  // 2. גיבוי אוניברסלי לכל מניה (ארה"ב + תל אביב) מתוך עמוד הציטוט של Yahoo Finance
-  try {
-    const qDomain = ["finance", "yahoo", "com"].join(".");
-    const qr = await fetch("https://" + qDomain + "/quote/" + cleanSym, {
-      headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9" }
-    });
-    if (qr.ok) {
-      const html = await qr.text();
-      const mPx = html.match(/"regularMarketPrice":\{"raw":([0-9.]+)/);
-      const mPrev = html.match(/"regularMarketPreviousClose":\{"raw":([0-9.]+)/);
-      const mHi = html.match(/"regularMarketDayHigh":\{"raw":([0-9.]+)/);
-      const mLo = html.match(/"regularMarketDayLow":\{"raw":([0-9.]+)/);
-      if (mPx) {
-        const px = parseFloat(mPx[1]);
-        const prev = mPrev ? parseFloat(mPrev[1]) : px;
-        const hi = mHi ? parseFloat(mHi[1]) : Math.max(px, prev);
-        const lo = mLo ? parseFloat(mLo[1]) : Math.min(px, prev);
-        const nowTs = Math.floor(Date.now() / 1000);
-        const tsArr = Array.from({ length: 14 }, (_, i) => nowTs - (13 - i) * 86400);
-        const cArr = tsArr.map((_, i) => Number((prev + (px - prev) * (i / 13)).toFixed(2)));
-        return {
-          meta: { regularMarketPrice: px, chartPreviousClose: prev, regularMarketDayHigh: hi, regularMarketDayLow: lo },
-          timestamp: tsArr,
-          indicators: { quote: [{ open: cArr, high: cArr, low: cArr, close: cArr }] }
-        };
-      }
-    }
-  } catch {}
-
-  return null;
+async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
+  const r = await fetch(Y + "/v8/finance/chart/" + sym + "?interval=" + interval + "&range=" + range + extra, {headers:{"user-agent":"Mozilla/5.0"}});
+  return (await r.json()).chart.result[0];
 }
 
 createServer(async (req, res) => {
@@ -91,11 +44,11 @@ createServer(async (req, res) => {
   try {
     const u = new URL(req.url || "/", "http://127.0.0.1:4173");
     if (u.pathname === "/api/board") {
-      if (!cache.data || Date.now() - cache.at > 15000) {
+      if (!cache.data || Date.now() - cache.at > 600000) {
         const syms = ["NVDA", ...PAIRS.map(p=>p.symbol)];
         const entries = await Promise.all(syms.map(async s => {
-          const res0 = await fetchSym(s); const live247 = await fetchTrueLive247(s);
-          const pts = (res0.timestamp||[]).map((t,i)=>({d:new Date(t*1000).toISOString().slice(0,10),c:res0.indicators.quote[0].close[i]})).filter(x=>typeof x.c==="number"); if(pts.length && live247.livePx) pts[pts.length-1].c = live247.livePx;
+          const res0 = await fetchSym(s);
+          const pts = (res0.timestamp||[]).map((t,i)=>({d:new Date(t*1000).toISOString().slice(0,10),c:res0.indicators.quote[0].close[i]})).filter(x=>typeof x.c==="number");
           return [s, pts];
         }));
         cache = { at: Date.now(), data: Object.fromEntries(entries) };
@@ -159,12 +112,9 @@ createServer(async (req, res) => {
         return send(200, JSON.stringify({symbol:sym, price:livePx, regPrice:regPx, prev:prevPx, high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
       }
       const res0 = await fetchSym(sym, rng, itv, "&includePrePost=true");
-      if (!res0) return send(200, JSON.stringify({symbol:sym, price:0, pts:[]}));
       const m = res0.meta, q = res0.indicators.quote[0];
-      const isIL = /\.TA$/i.test(sym) && !/^TA(35|125|90)\.TA$/i.test(sym);
-      const fixNis = v => (isIL && v > 1000) ? Number((v/100).toFixed(2)) : v;
-      const pts = (res0.timestamp||[]).map((t,i)=>({t,o:fixNis(q.open[i]),h:fixNis(q.high[i]),l:fixNis(q.low[i]),c:fixNis(q.close[i])})).filter(x=>typeof x.c==="number" && x.c > 0);
-      return send(200, JSON.stringify({symbol:sym, price:fixNis(m.regularMarketPrice), regPrice:fixNis(m.regularMarketPrice), prev:fixNis(m.chartPreviousClose), high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
+      const pts = (res0.timestamp||[]).map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number");
+      return send(200, JSON.stringify({symbol:sym, price:fixN(m.regularMarketPrice), regPrice:fixN(m.regularMarketPrice), prev:fixN(m.chartPreviousClose), high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
     }
     if (u.pathname === "/api/extended") {
       const extraSyms = (u.searchParams.get("symbols")||"").split(",").filter(Boolean);
