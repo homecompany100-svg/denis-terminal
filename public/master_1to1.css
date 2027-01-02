@@ -22,3 +22,22 @@ header#exact-header {
 @media (min-width: 768px) { .tabs { grid-template-columns: repeat(4, 1fr) !important; } }
 .tabs .tab-btn { display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; width: 100% !important; border-radius: 16px !important; padding: 13px 8px !important; font-size: 0.8rem !important; background: linear-gradient(180deg, rgba(32,44,68,0.98) 0%, rgba(13,19,33,0.99) 100%) !important; border: 1.5px solid rgba(147,197,253,0.32) !important; color: #fff !important; font-weight: 800 !important; box-shadow: 0 8px 18px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.22) !important; unicode-bidi: plaintext !important; }
 .tabs .tab-btn.active { background: linear-gradient(180deg, #9a741b 0%, #42320e 100%) !important; border: 2px solid #fef08a !important; box-shadow: 0 0 32px rgba(250,204,21,0.78), inset 0 1.5px 1px rgba(254,240,138,0.85) !important; }
+
+/* 3D Studio Glass & Ambient Nebula Finish */
+header#exact-header > div:first-child {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.tabs .tab-btn {
+  justify-content: space-between !important;
+  padding: 13px 14px !important;
+  text-align: right !important;
+  background: linear-gradient(180deg, rgba(35, 47, 74, 0.96) 0%, rgba(12, 17, 30, 0.99) 100%) !important;
+  box-shadow: 0 10px 22px rgba(0,0,0,0.8), inset 0 1.5px 0 rgba(255,255,255,0.24), inset 0 -2px 4px rgba(0,0,0,0.6) !important;
+}
+.tabs .tab-btn.active {
+  background: radial-gradient(circle at 50% 0%, rgba(253, 224, 71, 0.35), transparent 70%), linear-gradient(180deg, #8f6b19 0%, #382b0f 100%) !important;
+  box-shadow: 0 0 36px rgba(250, 204, 21, 0.72), inset 0 1.5px 1px rgba(254, 240, 138, 0.9) !important;
+}
