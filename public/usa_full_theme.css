@@ -1,0 +1,65 @@
+/* USA Wall Street Full App Theme */
+body {
+  background: radial-gradient(circle at 85% 8%, rgba(30, 58, 138, 0.45) 0%, transparent 45%),
+              radial-gradient(circle at 12% 88%, rgba(153, 27, 27, 0.24) 0%, transparent 48%),
+              linear-gradient(160deg, #050914 0%, #091329 50%, #070b16 100%) !important;
+  background-attachment: fixed !important;
+}
+
+/* שכבת כוכבים עדינה ברקע האפליקציה */
+body::before {
+  content: "★   ✦   ★   ✦   ★   ✦   ★   ✦   ★   ✦   ★   ✦";
+  position: fixed;
+  top: 12px;
+  right: 18px;
+  font-size: 11px;
+  letter-spacing: 28px;
+  color: rgba(147, 197, 253, 0.14);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* פאנלים מרכזיים עם פס דגל עליון עדין */
+.panel, #view-arb, #view-ext, #v-watch, #v-div, #v-sec, #v-ai, #v-gem, #v-mag7 {
+  background: linear-gradient(180deg, rgba(13, 24, 52, 0.88) 0%, rgba(9, 14, 26, 0.94) 100%) !important;
+  border: 1px solid rgba(96, 165, 250, 0.26) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 2px 0 rgba(59, 130, 246, 0.35) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+/* כרטיסיות מדדים ומניות בגוון נייווי-קרבון */
+.idx, #idx-bar > div, #cards .card {
+  background: linear-gradient(145deg, #0f1c38 0%, #091020 100%) !important;
+  border: 1px solid rgba(96, 165, 250, 0.28) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55) !important;
+}
+
+#cards .card.sel {
+  border: 1.5px solid #30d158 !important;
+  box-shadow: 0 0 18px rgba(48, 209, 88, 0.35) !important;
+}
+
+/* סרגל הלשוניות בצבעי כחול-נייווי עם הדגשת דגל */
+.tabs .tab-btn {
+  background: rgba(15, 28, 56, 0.85) !important;
+  border: 1px solid rgba(96, 165, 250, 0.25) !important;
+  color: #dbeafe !important;
+}
+
+.tabs .tab-btn.active {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 65%, #991b1b 100%) !important;
+  border: 1px solid #93c5fd !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45) !important;
+}
+
+/* שורות הטבלאות */
+.ext-tbl tbody tr {
+  background: rgba(14, 24, 48, 0.85) !important;
+}
+.ext-tbl tbody tr:hover {
+  background: rgba(29, 53, 102, 0.92) !important;
+}
+.ext-tbl tbody td {
+  border-color: rgba(96, 165, 250, 0.2) !important;
+}
