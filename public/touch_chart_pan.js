@@ -1,5 +1,7 @@
 (function () {
   window._chartSeriesCache = window._chartSeriesCache || {};
+  const SVG_NS = "http://w3.org";
+
   const origFetch = window.fetch;
   window.fetch = async function (input, init) {
     const res = await origFetch.apply(this, arguments);
@@ -10,7 +12,10 @@
         if (data && data.symbol && Array.isArray(data.pts) && data.pts.length > 1) {
           const sym = data.symbol.toUpperCase();
           const uObj = new URL(url, location.origin);
-          window._chartSeriesCache[sym] = { pts: data.pts, range: uObj.searchParams.get("range") || "1d" };
+          window._chartSeriesCache[sym] = {
+            pts: data.pts,
+            range: uObj.searchParams.get("range") || "1d"
+          };
         }
       }
     } catch {}
@@ -19,9 +24,9 @@
 
   function getActiveSym(svgId) {
     if (svgId === "lm-svg") return (document.getElementById("lm-sym")?.textContent || "").trim().toUpperCase();
-    const t = document.getElementById("ic-title")?.textContent || "";
+    const t = document.getElementById("ic-title")?.textContent || document.getElementById("chart-sym")?.textContent || "";
     const m = t.match(/\b([A-Z]{1,6}(?:\.TA)?)\b/);
-    return (m ? m[1] : "NVDA").toUpperCase();
+    return (m ? m[1] : (window._curSym || "NVDA")).toUpperCase();
   }
 
   function fmtDate(ts, range) {
@@ -30,7 +35,7 @@
     if (isNaN(d.getTime())) return "";
     const dd = String(d.getDate()).padStart(2, "0"), mm = String(d.getMonth() + 1).padStart(2, "0"), yyyy = d.getFullYear();
     const hh = String(d.getHours()).padStart(2, "0"), mi = String(d.getMinutes()).padStart(2, "0");
-    return (range === "1d" || range === "5d") ? dd + "/" + mm + "/" + yyyy + " • " + hh + ":" + mi : dd + "/" + mm + "/" + yyyy;
+    return (range === "1d" || range === "5d") ? `${dd}/${mm}/${yyyy} • ${hh}:${mi}` : `${dd}/${mm}/${yyyy}`;
   }
 
   function scrubSvg(svg, clientX) {
@@ -38,6 +43,8 @@
     const entry = window._chartSeriesCache[sym];
     if (!entry || !entry.pts || entry.pts.length < 2) return;
 
+    // שימוש בכל נקודות ההיסטוריה המדויקות של הטווח הנבחר (ימים / חודשים / שנים)
+    const pts = entry.pts;
     const rect = svg.getBoundingClientRect();
     const vb = (svg.getAttribute("viewBox") || "0 0 720 215").split(" ").map(Number);
     const W = vb[2] || 720, H = vb[3] || 215;
@@ -45,7 +52,6 @@
     const padL = 12, padR = isMob ? 58 : 66, padT = 22, padB = 26;
     const plotW = W - padL - padR, plotH = H - padT - padB;
 
-    const pts = entry.pts.slice(-75);
     const svgX = ((clientX - rect.left) / rect.width) * W;
     const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
     const idx = Math.round(ratio * (pts.length - 1));
@@ -70,17 +76,32 @@
     const topBar = svg.parentNode?.querySelector(".finger-date-banner");
     if (topBar) {
       const pHtml = isIL
-        ? "<b style=\"color:#fff\">₪" + dispPx.toFixed(2) + "</b> <small style=\"color:#38bdf8\">($" + (dispPx / fx).toFixed(2) + ")</small>"
-        : "<b style=\"color:#fff\">$" + dispPx.toFixed(2) + "</b> <small style=\"color:#34d399\">(₪" + (dispPx * fx).toFixed(2) + ")</small>";
-      topBar.innerHTML = "<span style=\"color:#fde047;font-weight:900\">📅 " + (dtStr || ("נקודה " + (idx + 1))) + "</span><span style=\"direction:ltr;unicode-bidi:isolate\">" + pHtml + " <b style=\"color:" + (up ? "#30d158" : "#ff453a") + "\">(" + (up ? "+" : "") + pct.toFixed(2) + "%)</b></span>";
+        ? `<b style="color:#fff">₪${dispPx.toFixed(2)}</b> <small style="color:#38bdf8">($${(dispPx / fx).toFixed(2)})</small>`
+        : `<b style="color:#fff">$${dispPx.toFixed(2)}</b> <small style="color:#34d399">(₪${(dispPx * fx).toFixed(2)})</small>`;
+      topBar.innerHTML = `<span style="color:#fde047;font-weight:900">📅 ${dtStr || ("נקודה " + (idx + 1))}</span><span style="direction:ltr;unicode-bidi:isolate">${pHtml} <b style="color:${up ? "#30d158" : "#ff453a"}">(${up ? "+" : ""}${pct.toFixed(2)}%)</b></span>`;
     }
 
-    const ns = "http://w3.org";
     let g = svg.querySelector(".finger-cursor-g");
     if (!g) {
-      g = document.createElementNS(ns, "g");
+      g = document.createElementNS(SVG_NS, "g");
       g.setAttribute("class", "finger-cursor-g");
-      g.innerHTML = "<line class=\"fc-l\" y1=\"" + padT + "\" y2=\"" + (padT + plotH) + "\" stroke=\"#fde047\" stroke-width=\"2\" stroke-dasharray=\"3,3\"/><circle class=\"fc-c\" r=\"6.5\" fill=\"#fde047\" stroke=\"#040812\" stroke-width=\"2\"/>";
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("class", "fc-l");
+      line.setAttribute("y1", padT);
+      line.setAttribute("y2", padT + plotH);
+      line.setAttribute("stroke", "#fde047");
+      line.setAttribute("stroke-width", "2");
+      line.setAttribute("stroke-dasharray", "3,3");
+
+      const circle = document.createElementNS(SVG_NS, "circle");
+      circle.setAttribute("class", "fc-c");
+      circle.setAttribute("r", "7");
+      circle.setAttribute("fill", "#fde047");
+      circle.setAttribute("stroke", "#040812");
+      circle.setAttribute("stroke-width", "2");
+
+      g.appendChild(line);
+      g.appendChild(circle);
       svg.appendChild(g);
     }
     g.style.display = "block";
@@ -106,6 +127,7 @@
         svg.dataset.cleanTouch = "1";
         svg.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); scrubSvg(svg, e.touches[0].clientX); }, { passive: false });
         svg.addEventListener("touchmove", e => { if (e.cancelable) e.preventDefault(); scrubSvg(svg, e.touches[0].clientX); }, { passive: false });
+        svg.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") scrubSvg(svg, e.clientX); });
         svg.addEventListener("mousemove", e => scrubSvg(svg, e.clientX));
       }
     });
