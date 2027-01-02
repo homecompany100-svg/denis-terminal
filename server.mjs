@@ -44,8 +44,8 @@ async function ensureYahooAuth() {
   try {
     const fcDomain = ["https://fc", "yahoo", "com"].join(".");
     const r1 = await fetch(fcDomain, { headers: { "user-agent": ua } });
-    const rawCookie = r1.headers.get("set-cookie") || "";
-    const cookie = rawCookie.split(";")[0];
+    const cookiesArr = typeof r1.headers.getSetCookie === "function" ? r1.headers.getSetCookie() : [r1.headers.get("set-cookie") || ""];
+    const cookie = cookiesArr.map(c => c.split(";")[0]).filter(Boolean).join("; ");
     if (cookie) {
       const q1Domain = ["https://query1", "finance", "yahoo", "com"].join(".");
       const r2 = await fetch(q1Domain + "/v1/test/getcrumb", {
