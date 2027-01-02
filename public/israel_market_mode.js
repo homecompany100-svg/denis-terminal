@@ -1,5 +1,5 @@
 (function () {
-  const IL_META = {
+  const IL_ALL = Object.entries(IL_META = {
     "TA35.TA": { name: "מדד ת״א 35", sec: "מדדים", div: 2.4 },
     "TA125.TA": { name: "מדד ת״א 125", sec: "מדדים", div: 2.2 },
     "LUMI.TA": { name: "בנק לאומי", sec: "בנקים", div: 4.8 },
@@ -15,7 +15,7 @@
     "DLEKG.TA": { name: "קבוצת דלק", sec: "אנרגיה", div: 7.2 },
     "NVMI.TA": { name: "נובה", sec: "שבבים", div: 0.0 },
     "CAMT.TA": { name: "קמטק", sec: "שבבים", div: 0.0 }
-  };
+  }).map(([sym, v]) => ({ sym, ...v }));
   let isIL = false, origPill = "";
   const FLAG = `<svg viewBox="0 0 36 24" width="22" height="15" style="border-radius:3px"><rect width="36" height="24" fill="#fff"/><rect y="3" width="36" height="3.2" fill="#0038b8"/><rect y="17.8" width="36" height="3.2" fill="#0038b8"/><polygon points="18,7.2 21.8,14 14.2,14" fill="none" stroke="#0038b8" stroke-width="1.4"/><polygon points="18,16.8 21.8,10 14.2,10" fill="none" stroke="#0038b8" stroke-width="1.4"/></svg>`;
 
@@ -34,13 +34,15 @@
       if (tabs) tabs.parentNode.insertBefore(p, tabs.nextSibling);
     }
     p.style.display = "block";
-    const syms = getILList();
+    const isWatch = !type || type === "watch";
+    const list = isWatch ? getILList().map(s => ({ sym: s, ...(IL_META[s] || { name: s.replace(".TA", ""), sec: "בורסת ת״א", div: 0 }) })) : (type === "div" ? IL_ALL.filter(x => x.div > 0).sort((a,b) => b.div - a.div) : type === "mag7" ? IL_ALL.slice(2, 10) : IL_ALL);
     const titles = { watch: "⭐ רשימת המעקב שלי • 🇮🇱 תל אביב", div: "💰 דיבידנדים • המניות שלי בת״א", mag7: "👑 המובילות שלי בת״א", arb: "📊 ארביטראז׳ מול ת״א 35", sec: "🌐 סקטורים • המניות שלי בת״א" };
     p.innerHTML = `<b style="color:#38bdf8;display:block;margin-bottom:8px">${titles[type] || titles.watch}</b>
-      <div style="display:flex;gap:8px;margin-bottom:10px">
+      ${isWatch ? `<div style="display:flex;gap:8px;margin-bottom:10px">
         <input id="il-w-in" type="text" placeholder="הוסף מניה מת״א (למשל LUMI, TEVA, ESLT, AZRG)..." style="flex:1;background:#081229;border:1.5px solid #38bdf8;color:#fff;padding:9px 12px;border-radius:10px;font-size:.86rem;outline:none">
         <button id="il-w-btn" style="background:linear-gradient(135deg,#0038b8,#0284c7);border:1px solid #7dd3fc;color:#fff;padding:0 14px;border-radius:10px;font-weight:900;font-size:.84rem;cursor:pointer">+ הוסף</button>
       </div>
+      </div>` : ""}
       <div id="il-rows" style="display:flex;flex-direction:column;gap:7px"></div>`;
     const addFn = () => {
       let v = (document.getElementById("il-w-in")?.value || "").trim().toUpperCase();
@@ -51,13 +53,13 @@
     document.getElementById("il-w-in").onkeydown = e => { if (e.key === "Enter") addFn(); };
 
     const box = document.getElementById("il-rows");
-    if (!syms.length) {
+    if (isWatch && !list.length) {
       box.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:18px;font-size:.86rem">הרשימה ריקה כרגע — הקלד סימול למעלה או לחץ על השור המוזהב כדי להוסיף מניות מתל אביב.</div>`;
       return;
     }
     box.innerHTML = "טוען נתונים...";
-    const qs = await Promise.all(syms.map(async s => {
-      const meta = IL_META[s] || { name: s.replace(".TA", ""), sec: "בורסת ת״א", div: 0 };
+    const qs = await Promise.all(list.map(async item => {
+      const s = item.sym, meta = item;
       try {
         const r = await (await fetch("/api/live?symbol=" + encodeURIComponent(s) + "&range=1d&interval=5m")).json();
         const raw = Number(r.price) || 0, prev = Number(r.prev) || raw;
@@ -66,7 +68,7 @@
     }));
     box.innerHTML = qs.map(q => `<div style="display:flex;justify-content:space-between;align-items:center;background:#0e1d3d;border:1px solid rgba(56,189,248,0.3);padding:10px 12px;border-radius:12px">
       <div style="display:flex;align-items:center;flex:1;cursor:pointer" onclick="window.openUnifiedProChart('${q.sym}')">
-        <button data-del="${q.sym}" style="background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.5);color:#fca5a5;width:26px;height:26px;border-radius:8px;cursor:pointer;margin-left:8px">✕</button>
+        ${isWatch ? `<button data-del="${q.sym}" style="background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.5);color:#fca5a5;width:26px;height:26px;border-radius:8px;cursor:pointer;margin-left:8px">✕</button>` : ""}
         <div><b style="color:#fff">${q.name}</b> <small style="color:#38bdf8">(${q.sym})</small><br><small style="color:#94a3b8">${type === "div" ? "דיבידנד: " + q.div + "%" : q.sec}</small></div>
       </div>
       <div style="text-align:left;direction:ltr;cursor:pointer" onclick="window.openUnifiedProChart('${q.sym}')"><b style="color:#fff">₪${q.nis.toFixed(2)}</b><div style="color:${q.pct >= 0 ? "#30d158" : "#ff453a"};font-size:.78rem">${q.pct >= 0 ? "▲ +" : "▼ "}${q.pct.toFixed(2)}%</div></div>
