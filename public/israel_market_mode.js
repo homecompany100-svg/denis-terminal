@@ -44,15 +44,28 @@
 
   function toggleIL() {
     isIL = !isIL;
-    const btn = document.getElementById("il-us-market-toggle"), p = document.getElementById("israel-tase-panel"), pill = Array.from(document.querySelectorAll("#exact-header > div")).find(d => d.textContent.includes("TERMINAL") || d.textContent.includes("TEL AVIV"));
+    const btn = document.getElementById("il-us-market-toggle");
+    const p = document.getElementById("israel-tase-panel");
+    const pill = Array.from(document.querySelectorAll("#exact-header div")).find(d => d.textContent.includes("US MARKETS") || d.textContent.includes("TEL AVIV"));
+    const sub = Array.from(document.querySelectorAll("#exact-header div")).find(d => d.textContent.includes("WALL ST") || d.textContent.includes("בורסת תל אביב"));
     document.body.classList.toggle("il-market-active", isIL);
+
     if (isIL) {
-      if (pill) { if (!origPill) origPill = pill.innerHTML; pill.style.background = "linear-gradient(90deg,#0038b8,#1e3a8a,#0038b8)"; pill.style.borderColor = "#fff"; pill.innerHTML = `${FLAG} <span>TEL AVIV STOCK EXCHANGE (TASE)</span> ${FLAG}`; }
-      if (btn) btn.innerHTML = `<span>🇺🇸 חזור לוול סטריט</span>`;
+      if (pill) {
+        if (!origPill) origPill = pill.innerHTML;
+        pill.style.cssText = "display:inline-flex;align-items:center;gap:8px;padding:4px 16px;border-radius:99px;background:linear-gradient(90deg,#0038b8,#1e40af,#0038b8);border:1.5px solid #ffffff;color:#ffffff;font-family:monospace;font-size:.73rem;font-weight:900;letter-spacing:1.3px;box-shadow:0 4px 16px rgba(0,56,184,0.8)";
+        pill.innerHTML = FLAG + " <span style=\"color:#fde047\">✡</span> <span>TEL AVIV STOCK EXCHANGE (TASE)</span> <span style=\"color:#fde047\">✡</span> " + FLAG;
+      }
+      if (sub) sub.innerHTML = "✦ <span style=\"color:#e2e8f0\">הבית הפיננסי • בורסת תל אביב</span> ✦";
+      if (btn) btn.innerHTML = "<span>🇺🇸 חזור לוול סטריט (US Markets)</span>";
       renderIL("watch");
     } else {
-      if (pill && origPill) { pill.style.background = "linear-gradient(90deg,#1e3a8a,#7f1d1d)"; pill.style.borderColor = "rgba(250,204,21,0.75)"; pill.innerHTML = origPill; }
-      if (btn) btn.innerHTML = `${FLAG}<span>עבור לבורסת ישראל (TASE)</span>`;
+      if (pill && origPill) {
+        pill.style.cssText = "display:inline-flex;align-items:center;gap:8px;padding:4px 16px;border-radius:99px;background:linear-gradient(90deg,#1e3a8a,#7f1d1d);border:1px solid rgba(250,204,21,0.75);color:#fff;font-family:monospace;font-size:.73rem;font-weight:900;letter-spacing:1.3px";
+        pill.innerHTML = origPill;
+      }
+      if (sub) sub.innerHTML = "✦ <span style=\"color:#e2e8f0\">הבית הפיננסי • WALL ST</span> ✦";
+      if (btn) btn.innerHTML = FLAG + "<span>עבור לבורסת ישראל (TASE)</span>";
       if (p) p.style.display = "none";
     }
   }
