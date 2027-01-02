@@ -3,8 +3,8 @@
     if (!pts || pts.length < 2) return "";
     const vals = pts.map(p => p.c);
     const mn = Math.min(...vals), mx = Math.max(...vals) || mn + 1;
-    const toX = i => (i / (vals.length - 1)) * 78;
-    const toY = v => 20 - ((v - mn) / (mx - mn)) * 16 - 2;
+    const toX = i => (i / (vals.length - 1)) * 74;
+    const toY = v => 19 - ((v - mn) / (mx - mn)) * 15 - 2;
 
     const coords = vals.map((v, i) => ({ x: toX(i), y: toY(v) }));
     let d = `M ${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
@@ -15,10 +15,10 @@
       d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
     }
 
-    const col = isUp ? "#30d158" : "#fb7185";
-    return `<svg viewBox="0 0 78 22" style="width:76px;height:20px;overflow:visible;display:block">
-      <defs><linearGradient id="wsBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.4"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
-      <path d="${d} L 78,22 L 0,22 Z" fill="url(#wsBarGrad)"/>
+    const col = isUp ? "#30d158" : "#ff453a";
+    return `<svg viewBox="0 0 74 21" style="width:72px;height:19px;overflow:visible;display:block">
+      <defs><linearGradient id="wsBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.42"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${d} L 74,21 L 0,21 Z" fill="url(#wsBarGrad)"/>
       <path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${col})"/>
     </svg>`;
   }
@@ -31,16 +31,31 @@
     if (!slot) {
       slot = document.createElement("span");
       slot.id = "ws-bar-spark-slot";
-      slot.style.cssText = "display:inline-flex;align-items:center;margin-right:4px";
+      slot.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-right:4px";
       bar.appendChild(slot);
     }
 
     try {
-      const res = await (await fetch(`/api/live?symbol=SPY&range=1d&interval=5m&t=${Date.now()}`)).json();
+      let res = await (await fetch(`/api/live?symbol=${encodeURIComponent("^GSPC")}&range=1d&interval=5m&t=${Date.now()}`)).json();
+      if (!res || !res.pts || res.pts.length < 3) {
+        res = await (await fetch(`/api/live?symbol=SPY&range=1d&interval=5m&t=${Date.now()}`)).json();
+      }
       if (!res || !res.pts || res.pts.length < 3) return;
-      const pts = res.pts.slice(-28);
-      const isUp = (res.price && res.prev) ? (res.price >= res.prev) : (pts.at(-1).c >= pts[0].c);
-      slot.innerHTML = buildSpark(pts, isUp);
+
+      const pts = res.pts.slice(-30);
+      const lastPrice = Number(res.price) || pts.at(-1).c;
+      const prevClose = Number(res.prev) || pts[0].c;
+      const pct = prevClose ? ((lastPrice / prevClose) - 1) * 100 : 0;
+      const isUp = pct >= 0;
+
+      const col = isUp ? "#30d158" : "#ff453a";
+      const bg = isUp ? "rgba(48,209,88,0.16)" : "rgba(255,69,58,0.18)";
+      const arrow = isUp ? "▲ +" : "▼ ";
+
+      slot.innerHTML = `
+        <span style="background:${bg};color:${col};padding:1px 6px;border-radius:6px;font-family:monospace;font-size:.7rem;font-weight:900;direction:ltr;unicode-bidi:isolate">S&P 500 ${arrow}${pct.toFixed(2)}%</span>
+        ${buildSpark(pts, isUp)}
+      `;
     } catch {}
   }
 
