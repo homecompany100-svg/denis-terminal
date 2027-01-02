@@ -26,7 +26,7 @@
     }
 
     // הצבת הגרף בראש הלשונית הפתוחה כרגע (רשימת מעקב או מסחר מאוחר)
-    const activePanel = ["v-watch", "view-ext", "v-mag7", "v-sec"].map(id => document.getElementById(id)).find(el => el && el.style.display !== "none");
+    const activePanel = ["v-watch", "view-ext", "v-div", "v-mag7", "v-sec"].map(id => document.getElementById(id)).find(el => el && el.style.display !== "none");
     if (activePanel) {
       activePanel.insertBefore(box, activePanel.firstChild);
       box.style.display = "block";
