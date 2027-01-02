@@ -3,29 +3,22 @@
 
   function updateClocks() {
     const oldClk = document.getElementById("clk");
-    if (!oldClk) return;
-    oldClk.style.display = "none";
+    if (oldClk) oldClk.style.display = "none";
+
+    const header = document.querySelector("header");
+    if (!header) return;
 
     let box = document.getElementById("world-clock-bar");
     if (!box) {
       box = document.createElement("div");
       box.id = "world-clock-bar";
-      box.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:#111622;border:1px solid #263044;padding:6px 11px;border-radius:12px;font-size:.76rem;font-weight:800;color:#ffffff";
+      box.style.cssText = "display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#091226,#0f1d3d,#091226);border:1px solid rgba(96,165,250,0.3);padding:6px 12px;border-radius:12px;margin-bottom:8px;font-size:.76rem;font-weight:800;color:#ffffff;width:100%;box-sizing:border-box";
       box.innerHTML = `
         <span>🇮🇱 <span id="wc-il-d"></span> • <b id="wc-il-t" style="font-family:monospace;color:#30d158;direction:ltr;display:inline-block;min-width:62px"></b></span>
         <span style="color:#475569">|</span>
         <span>🇺🇸 Wall St: <b id="wc-ny-t" style="font-family:monospace;color:#38bdf8;direction:ltr;display:inline-block;min-width:62px"></b> (<span id="wc-mkt"></span>)</span>
       `;
-      const fxBar = oldClk.parentNode;
-   fxBar.style.flexDirection = "column";
-   fxBar.style.alignItems = "flex-end";
-   const cardsRow = document.createElement("div");
-   cardsRow.id = "fx-cards-row";
-   cardsRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;width:100%";
-   ["fx-usd","fx-eur","fx-eu"].forEach(id => { const el = document.getElementById(id); if (el) cardsRow.appendChild(el); });
-   box.style.marginBottom = "6px";
-   fxBar.insertBefore(box, fxBar.firstChild);
-   fxBar.appendChild(cardsRow);
+      header.parentNode.insertBefore(box, header);
     }
 
     const now = new Date();
