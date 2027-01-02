@@ -1,59 +1,50 @@
 (function () {
-  const POPULAR = [
-    ["NVDA","NVIDIA Corp","שבבים ו-AI"],["AAPL","Apple Inc.","טכנולוגיה"],["MSFT","Microsoft","תוכנה וענן"],
-    ["TSLA","Tesla Inc.","רכב ואנרגיה"],["AMZN","Amazon.com","מסחר וענן"],["META","Meta Platforms","מדיה ו-AI"],
-    ["GOOGL","Alphabet Inc.","חיפוש ו-AI"],["AVGO","Broadcom Inc.","שבבים"],["AMD","Advanced Micro","שבבים"],
-    ["PLTR","Palantir Tech","ביג דאטה ו-AI"],["SMCI","Super Micro","שרתי AI"],["ARM","Arm Holdings","ארכיטקטורת שבבים"],
-    ["NFLX","Netflix Inc.","סטרימינג"],["CRM","Salesforce","תוכנה ארגונית"],["ORCL","Oracle Corp","ענן ומסדי נתונים"],
-    ["JPM","JPMorgan Chase","בנקאות"],["V","Visa Inc.","תשלומים"],["MA","Mastercard","תשלומים"],
-    ["KO","Coca-Cola Co.","דיבידנד וצריכה"],["O","Realty Income","דיבידנד חודשי"],["SCHD","Schwab Dividend ETF","תעודת דיבידנד"],
-    ["SPY","SPDR S&P 500","מדד S&P 500"],["QQQ","Invesco QQQ","מדד נאסד״ק 100"],["SOXX","iShares Semiconductor","מדד השבבים"]
+  const STOCKS = [
+    ["TA35.TA","מדד ת״א 35","🇮🇱 תל אביב","IL"],["TA125.TA","מדד ת״א 125","🇮🇱 תל אביב","IL"],
+    ["LUMI.TA","בנק לאומי","🇮🇱 בנקאות • ת״א","IL"],["POLI.TA","בנק הפועלים","🇮🇱 בנקאות • ת״א","IL"],
+    ["DSCT.TA","בנק דיסקונט","🇮🇱 בנקאות • ת״א","IL"],["MZTF.TA","מזרחי טפחות","🇮🇱 בנקאות • ת״א","IL"],
+    ["TEVA.TA","טבע (Teva)","🇮🇱 פארמה • ת״א","IL"],["ESLT.TA","אלביט מערכות","🇮🇱 ביטחון • ת״א","IL"],
+    ["NICE.TA","נייס (NICE)","🇮🇱 תוכנה • ת״א","IL"],["ICL.TA","איי.סי.אל (ICL)","🇮🇱 כימיקלים • ת״א","IL"],
+    ["BEZQ.TA","בזק","🇮🇱 תקשורת • ת״א","IL"],["AZRG.TA","עזריאלי","🇮🇱 נדל״ן • ת״א","IL"],
+    ["NVMI.TA","נובה (Nova)","🇮🇱 שבבים • ת״א","IL"],["CAMT.TA","קמטק (Camtek)","🇮🇱 שבבים • ת״א","IL"],
+    ["NVDA","NVIDIA (אנבידיה)","🇺🇸 שבבים ו-AI","US"],["AAPL","Apple (אפל)","🇺🇸 טכנולוגיה","US"],
+    ["MSFT","Microsoft (מיקרוסופט)","🇺🇸 תוכנה וענן","US"],["TSLA","Tesla (טסלה)","🇺🇸 רכב ואנרגיה","US"],
+    ["AMZN","Amazon (אמזון)","🇺🇸 מסחר וענן","US"],["META","Meta (מטא)","🇺🇸 מדיה ו-AI","US"],
+    ["GOOGL","Alphabet (גוגל)","🇺🇸 חיפוש ו-AI","US"],["AVGO","Broadcom (ברודקום)","🇺🇸 שבבים","US"],
+    ["PLTR","Palantir (פלנטיר)","🇺🇸 ביג דאטה","US"],["KO","Coca-Cola (קוקה קולה)","🇺🇸 דיבידנד","US"],
+    ["O","Realty Income","🇺🇸 דיבידנד חודשי","US"],["SCHD","Schwab Dividend ETF","🇺🇸 תעודת דיבידנד","US"]
   ];
-
-  function addSymbol(sym) {
-    const s = sym.toUpperCase().trim();
-    if (!s) return;
-    const wInp = document.getElementById("w-add-inp") || document.querySelector("#v-watch input[type='text']");
-    const wBtn = document.getElementById("w-add-btn") || document.querySelector("#v-watch button");
-    if (wInp && wBtn) { wInp.value = s; wBtn.click(); }
+  let mFlt = "ALL";
+  function addSym(s) {
+    const inp = document.getElementById("w-add-inp") || document.querySelector("#v-watch input");
+    const btn = document.getElementById("w-add-btn") || document.querySelector("#v-watch button");
+    if (inp && btn) { inp.value = s; btn.click(); }
     else {
-      const list = JSON.parse(localStorage.getItem("denis_watchlist") || "[]");
-      if (!list.includes(s)) { list.unshift(s); localStorage.setItem("denis_watchlist", JSON.stringify(list)); }
+      const l = JSON.parse(localStorage.getItem("denis_watchlist") || "[]");
+      if (!l.includes(s)) { l.unshift(s); localStorage.setItem("denis_watchlist", JSON.stringify(l)); }
     }
   }
-
-  function renderResults(q) {
-    const box = document.getElementById("bs-results");
-    if (!box) return;
-    const term = (q || "").trim().toUpperCase();
-    let matches = POPULAR.filter(([s, n, sec]) => s.includes(term) || n.toUpperCase().includes(term) || sec.includes(term));
-    if (term && !matches.some(([s]) => s === term)) matches.unshift([term, "חיפוש ישיר בבורסת ארה״ב", "סימול מותאם אישית"]);
-    box.innerHTML = matches.slice(0, 12).map(([sym, name, sec]) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#131b2e;border:1px solid rgba(147,197,253,0.22);padding:9px 12px;border-radius:13px"><div style="cursor:pointer;flex:1" onclick="document.getElementById('bull-search-modal').style.display='none'; if(window.openLeumiChart && (window.innerWidth<=1024 || 'ontouchstart' in window)){window.openLeumiChart('${sym}');}else if(window.openStockChart){window.openStockChart('${sym}');}"><div style="display:flex;align-items:center;gap:6px"><b style="color:#ffffff;font-family:monospace;font-size:.98rem">${sym}</b><span style="color:#94a3b8;font-size:.78rem">${name}</span></div><small style="color:#38bdf8;font-size:.7rem">${sec}</small></div><div style="display:flex;gap:6px"><button onclick="document.getElementById('bull-search-modal').style.display='none'; if(window.openLeumiChart && (window.innerWidth<=1024 || 'ontouchstart' in window)){window.openLeumiChart('${sym}');}else if(window.openStockChart){window.openStockChart('${sym}');}" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:6px 10px;border-radius:9px;font-size:.75rem;font-weight:800;cursor:pointer">📈 גרף</button><button data-add="${sym}" style="background:linear-gradient(135deg,#facc15,#eab308);border:none;color:#090d16;padding:6px 11px;border-radius:9px;font-size:.75rem;font-weight:900;cursor:pointer">⭐ + לרשימה</button></div></div>`).join("");
-    box.querySelectorAll("button[data-add]").forEach(btn => {
-      btn.onclick = () => { addSymbol(btn.dataset.add); btn.textContent = "✓ נוסף!"; btn.style.background = "#30d158"; btn.style.color = "#fff"; };
-    });
+  function renderRes(q) {
+    const box = document.getElementById("bs-results"); if (!box) return;
+    const raw = (q || "").trim(), term = raw.toUpperCase();
+    let m = STOCKS.filter(([s, n, sec, mk]) => (mFlt === "ALL" || mk === mFlt) && (!raw || s.includes(term) || n.toUpperCase().includes(term) || sec.includes(raw)));
+    if (term && !m.some(([s]) => s === term || s === term + ".TA")) m.unshift([term, "חיפוש ישיר (ארה״ב / ת״א .TA)", "סימול מותאם אישית", "ALL"]);
+    box.innerHTML = m.slice(0, 15).map(([s, n, sec, mk]) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#131b2e;border:1px solid rgba(147,197,253,.22);padding:8px 11px;border-radius:12px"><div style="cursor:pointer;flex:1" onclick="document.getElementById('bull-search-modal').style.display='none';if(window.openLeumiChart&&(window.innerWidth<=1024||'ontouchstart' in window))window.openLeumiChart('${s}');else if(window.openStockChart)window.openStockChart('${s}');"><b style="color:#fff;font-family:monospace;direction:ltr">${s}</b> <span style="color:#e2e8f0;font-size:.8rem">${n}</span><br><small style="color:${mk==="IL"?"#38bdf8":"#facc15"};font-size:.68rem">${sec}</small></div><button data-a="${s}" style="background:#facc15;border:none;color:#090d16;padding:6px 10px;border-radius:8px;font-size:.75rem;font-weight:900;cursor:pointer">⭐ + לרשימה</button></div>`).join("");
+    box.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => { addSym(b.dataset.a); b.textContent = "✓ נוסף"; b.style.background = "#30d158"; b.style.color = "#fff"; });
   }
-
   window.openBullSearchModal = function () {
-    let modal = document.getElementById("bull-search-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "bull-search-modal";
-      modal.style.cssText = "display:none;position:fixed;inset:0;z-index:999999;background:rgba(4,8,18,0.88);backdrop-filter:blur(14px);align-items:flex-start;justify-content:center;padding:54px 14px 20px 14px;box-sizing:border-box;direction:rtl";
-      modal.innerHTML = `<div style="width:100%;max-width:520px;background:linear-gradient(180deg,#1a2336 0%,#0b101d 100%);border:1.5px solid #fde047;border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,0.95),0 0 35px rgba(250,204,21,0.25)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px"><img src="/good_bull.png?v=good" style="width:32px;height:32px;border-radius:9px;border:1px solid #facc15"><b style="color:#ffffff;font-size:1.05rem">חיפוש מניות ומדדים בוול סטריט</b></div><button id="bs-close" style="background:#1e293b;border:1px solid #475569;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:900">✕</button></div><div style="display:flex;gap:8px;margin-bottom:12px"><input id="bs-input" type="text" placeholder="הקלד סימול או שם חברה (למשל PLTR, NVDA, KO)..." style="flex:1;background:#0f172a;border:1.5px solid #38bdf8;color:#ffffff;padding:11px 14px;border-radius:12px;font-size:.95rem;font-weight:700;outline:none"></div><div id="bs-results" style="display:flex;flex-direction:column;gap:7px;max-height:58vh;overflow-y:auto"></div></div>`;
-      document.body.appendChild(modal);
-      document.getElementById("bs-close").onclick = () => { modal.style.display = "none"; };
-      modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
-      document.getElementById("bs-input").oninput = (e) => renderResults(e.target.value);
+    let md = document.getElementById("bull-search-modal");
+    if (!md) {
+      md = document.createElement("div"); md.id = "bull-search-modal";
+      md.style.cssText = "display:none;position:fixed;inset:0;z-index:999999;background:rgba(4,8,18,.92);backdrop-filter:blur(12px);align-items:flex-start;justify-content:center;padding:48px 14px;box-sizing:border-box;direction:rtl";
+      md.innerHTML = `<div style="width:100%;max-width:520px;background:#141c2e;border:1.5px solid #fde047;border-radius:20px;padding:15px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="color:#fff">חיפוש מניות • 🇺🇸 ארה״ב ו-🇮🇱 תל אביב</b><button id="bs-x" style="background:#1e293b;border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px"><button class="bf" data-m="ALL" style="padding:6px;border-radius:8px;border:1px solid #fde047;background:#1e3a8a;color:#fff;font-weight:800">🌐 הכול</button><button class="bf" data-m="IL" style="padding:6px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#cbd5e1">🇮🇱 ת״א</button><button class="bf" data-m="US" style="padding:6px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#cbd5e1">🇺🇸 ארה״ב</button></div><input id="bs-in" type="text" placeholder="לאומי, טבע, ת״א 35, NVDA..." style="width:100%;box-sizing:border-box;background:#0f172a;border:1.5px solid #38bdf8;color:#fff;padding:10px;border-radius:10px;margin-bottom:10px"><div id="bs-results" style="display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto"></div></div>`;
+      document.body.appendChild(md);
+      document.getElementById("bs-x").onclick = () => md.style.display = "none";
+      md.onclick = e => { if (e.target === md) md.style.display = "none"; };
+      document.getElementById("bs-in").oninput = e => renderRes(e.target.value);
+      md.querySelectorAll(".bf").forEach(b => b.onclick = () => { mFlt = b.dataset.m; md.querySelectorAll(".bf").forEach(x => { const a = x.dataset.m === mFlt; x.style.borderColor = a ? "#fde047" : "#334155"; x.style.background = a ? "#1e3a8a" : "#0f172a"; }); renderRes(document.getElementById("bs-in").value); });
     }
-    modal.style.display = "flex";
-    const inp = document.getElementById("bs-input");
-    inp.value = "";
-    renderResults("");
-    setTimeout(() => inp.focus(), 80);
+    md.style.display = "flex"; document.getElementById("bs-in").value = ""; renderRes(""); setTimeout(() => document.getElementById("bs-in").focus(), 60);
   };
+  setInterval(() => { const el = document.getElementById("master-bull-logo"); if (el && !el.dataset.ok) { el.dataset.ok = "1"; el.style.cursor = "pointer"; el.onclick = e => { e.preventDefault(); e.stopPropagation(); window.openBullSearchModal(); }; } }, 350);
 })();
-
-function bindBullDirectClick() { const el = document.getElementById("master-bull-logo"); if (el && !el.dataset.clickOk) { el.dataset.clickOk = "1"; el.style.cursor = "pointer"; el.addEventListener("click", function(e) { e.preventDefault(); e.stopPropagation(); window.openBullSearchModal(); }); } }
-bindBullDirectClick();
-setInterval(bindBullDirectClick, 350);
