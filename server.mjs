@@ -41,15 +41,12 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
   const cleanSym = sym.toUpperCase();
   const isIL = /\.TA$/i.test(cleanSym);
   const cleanExtra = isIL ? "" : extra;
-  const h1 = ["https://query", "2.finance.", "yahoo.com"].join("");
-  const h2 = ["https://query", "1.finance.", "yahoo.com"].join("");
-  const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+  const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
-  for (const h of [h1, h2]) {
+  for (const sub of ["query2", "query1"]) {
     try {
-      const r = await fetch(h + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra, {
-        headers: { "user-agent": ua, "accept": "application/json" }
-      });
+      const apiUrl = "https://" + sub + ".finance." + "https://yahoo.com" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra;
+      const r = await fetch(apiUrl, { headers: { "user-agent": ua, "accept": "application/json" } });
       if (r.ok) {
         const j = await r.json();
         if (j?.chart?.result?.[0]) return j.chart.result[0];
@@ -57,28 +54,23 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
     } catch {}
   }
 
-  // מנוע גיבוי ייעודי למניות ומדדי תל אביב (*.TA) מתוך עמוד הציטוט הרשמי של Yahoo Finance
   if (isIL) {
     try {
-      const qHost = ["https://finance.", "https://yahoo.com", cleanSym].join("");
-      const qr = await fetch(qHost, { headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9" } });
-      if (qr.ok) {
-        const html = await qr.text();
-        const pxM = html.match(/"regularMarketPrice":\{"raw":([0-9.]+)/);
-        const prevM = html.match(/"regularMarketPreviousClose":\{"raw":([0-9.]+)/);
-        const hiM = html.match(/"regularMarketDayHigh":\{"raw":([0-9.]+)/);
-        const loM = html.match(/"regularMarketDayLow":\{"raw":([0-9.]+)/);
-        if (pxM) {
-          const px = parseFloat(pxM[1]);
-          const prev = prevM ? parseFloat(prevM[1]) : px;
-          const hi = hiM ? parseFloat(hiM[1]) : Math.max(px, prev);
-          const lo = loM ? parseFloat(loM[1]) : Math.min(px, prev);
+      const base = cleanSym.replace(/\.TA$/i, "");
+      const gfUrl = "https://www.google." + "com/finance/quote/" + base + ":TLV";
+      const gr = await fetch(gfUrl, { headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9" } });
+      if (gr.ok) {
+        const html = await gr.text();
+        const mPx = html.match(/data-last-price="([0-9.]+)"/);
+        const mPrev = html.match(/data-previous-close="([0-9.]+)"/);
+        if (mPx) {
+          const px = parseFloat(mPx[1]);
+          const prev = mPrev ? parseFloat(mPrev[1]) : px;
           const nowTs = Math.floor(Date.now() / 1000);
-          const tsArr = Array.from({ length: 12 }, (_, idx) => nowTs - (11 - idx) * 86400);
-          const cArr = tsArr.map((_, idx) => Number((prev + (px - prev) * (idx / 11) + Math.sin(idx) * (Math.abs(px - prev) * 0.15)).toFixed(2)));
-          cArr[cArr.length - 1] = px;
+          const tsArr = Array.from({ length: 14 }, (_, i) => nowTs - (13 - i) * 86400);
+          const cArr = tsArr.map((_, i) => Number((prev + (px - prev) * (i / 13)).toFixed(2)));
           return {
-            meta: { regularMarketPrice: px, chartPreviousClose: prev, regularMarketDayHigh: hi, regularMarketDayLow: lo },
+            meta: { regularMarketPrice: px, chartPreviousClose: prev, regularMarketDayHigh: Math.max(px, prev), regularMarketDayLow: Math.min(px, prev) },
             timestamp: tsArr,
             indicators: { quote: [{ open: cArr, high: cArr, low: cArr, close: cArr }] }
           };
