@@ -11,7 +11,7 @@
     <div><h2 style="color:#fff;margin:0;font-size:1.05rem">💰 50 מניות הדיבידנד הוותיקות (Dividend Kings & Aristocrats)</h2><small style="color:#8e8e93">לחץ על חברה לפתיחת הגרף החי</small></div>
     <div style="display:flex;align-items:center;gap:8px"><input id="div-search" placeholder="🔍 סנן שם / סימול / סקטור..." style="background:#1c1d22;border:1px solid #3f3f46;color:#fff;padding:6px 10px;border-radius:9px;font-size:.8rem;outline:none;width:190px"><span id="div-clk" style="color:#30d158;font-family:monospace;font-size:.76rem;font-weight:800">● חי</span></div>
   </div>
-  <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:620px"><table class="ext-tbl"><thead><tr><th>#</th><th>חברה</th><th>ותק</th><th>תשואה</th><th>שנתי</th><th>שער ($)</th><th>שווי (₪)</th><th>שינוי</th><th>סקטור</th></tr></thead><tbody id="div-body"></tbody></table></div>`;
+  <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:620px"><table class="ext-tbl"><thead><tr><th>#</th><th>חברה</th><th>רצף העלאות</th><th>תשואה</th><th>שנתי</th><th>שער ($)</th><th>שווי (₪)</th><th>שינוי</th><th>סקטור</th></tr></thead><tbody id="div-body"></tbody></table></div>`;
   const cache={};
   function draw(qStr){
     const tb=document.getElementById("div-body");if(!tb)return;
@@ -23,7 +23,7 @@
       return `<tr style="cursor:pointer" onclick="window.openStockChart('${m.sym}')">
         <td style="color:#8e8e93;font-family:monospace">${m.idx}</td>
         <td><div style="display:inline-flex;align-items:center;gap:8px">${bg}<div><b style="color:#fff;font-family:monospace;display:block">${m.sym}</b><small style="color:#94a3b8;font-size:.7rem">${m.name}</small></div></div></td>
-        <td><span style="background:rgba(250,204,21,.16);border:1px solid rgba(250,204,21,.5);color:#facc15;padding:2px 7px;border-radius:7px;font-weight:900;font-size:.76rem">🏆 ${m.years} שנ׳</span></td>
+        <td><span style="background:rgba(250,204,21,.16);border:1px solid rgba(250,204,21,.5);color:#facc15;padding:2px 7px;border-radius:7px;font-weight:900;font-size:.76rem">📈 מעלה ${m.years} שנים ברצף</span></td>
         <td style="color:${m.yld>=4?"#facc15":"#30d158"};font-family:monospace;font-weight:900;direction:ltr">${m.yld.toFixed(2)}%</td>
         <td style="color:#fff;font-family:monospace;direction:ltr">$${m.ann.toFixed(2)}</td>
         <td><b style="color:#fff;font-family:monospace">${l.p?"$"+l.p.toFixed(2):"⏳"}</b></td>
