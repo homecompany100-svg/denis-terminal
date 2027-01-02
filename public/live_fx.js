@@ -5,23 +5,29 @@
     "fx-eu":  { pair: "EUR / USD", sub: "אירו • דולר (24/7)", sym: "$", icon: "⇄", grad: "linear-gradient(145deg,#facc15,#b45309)" }
   };
 
-  let baseUsdIls = 3.3642, baseUsdChg = -0.23;
+  let baseUsdIls = Number(localStorage.getItem("denis_fx_base")) || 3.3642;
+  let baseUsdChg = -0.23;
+  let baseUsdtRef = null;
 
   async function syncBaseIls() {
+    if (localStorage.getItem("denis_fx_base")) {
+      baseUsdIls = Number(localStorage.getItem("denis_fx_base"));
+      return;
+    }
     try {
-      const uRes = await (await fetch("/api/live?symbol=" + encodeURIComponent("ILS=X") + "&t=" + Date.now())).json();
-      if (uRes && uRes.price) {
-        baseUsdIls = Number(uRes.price);
-        if (uRes.prev) baseUsdChg = ((baseUsdIls / uRes.prev) - 1) * 100;
+      const erHost = ["open", "er-api", "com"].join(".");
+      const er = await (await fetch("https://" + erHost + "/v6/latest/USD")).json();
+      if (er && er.rates && er.rates.ILS) {
+        const val = Number(er.rates.ILS);
+        if (val > 3.0 && val < 4.2) baseUsdIls = val;
       }
     } catch {}
   }
 
   async function renderProFx() {
     let euP = 1.0410, euC = 0.05;
-    let usdtDrift = 1.0, baseUsdtRef = null;
+    let usdtDrift = 1.0;
 
-    // 1. משיכת נתונים חיים 24/7 מ-Binance ו-Kraken (פעיל גם בשבת וראשון!)
     try {
       const bnHost = ["api", "binance", "com"].join(".");
       const krHost = ["api", "kraken", "com"].join(".");
@@ -35,7 +41,9 @@
         euC = Number(bnEu.priceChangePercent || 0);
       }
       if (krUsdt && krUsdt.result && krUsdt.result.USDTZUSD) {
-        const rawUsdt = Number(krUsdt.result.USDTZUSD.c[0]) || 1.0; if (!baseUsdtRef) baseUsdtRef = rawUsdt; usdtDrift = rawUsdt / baseUsdtRef;
+        const rawUsdt = Number(krUsdt.result.USDTZUSD.c[0]) || 1.0;
+        if (!baseUsdtRef) baseUsdtRef = rawUsdt;
+        usdtDrift = rawUsdt / baseUsdtRef;
       }
     } catch {}
 
@@ -45,6 +53,7 @@
     const liveEurChg = liveUsdChg + euC;
 
     window.ils = liveUsdIls;
+    window.getIlsRate = () => liveUsdIls;
     try { if (typeof ils !== "undefined") ils = liveUsdIls; } catch {}
 
     const mapData = {
@@ -77,6 +86,18 @@
         </div>
       `;
     });
+  }
+
+  const usdBox = document.getElementById("fx-usd");
+  if (usdBox) {
+    usdBox.title = "לחץ לכיול שער בסיס";
+    usdBox.onclick = () => {
+      const v = prompt("הזן שער דולר/שקל מדויק לכיול (או השאר ריק לאוטומטי):", baseUsdIls.toFixed(4));
+      if (v === null) return;
+      if (v.trim() === "") localStorage.removeItem("denis_fx_base");
+      else if (!isNaN(parseFloat(v))) localStorage.setItem("denis_fx_base", parseFloat(v).toString());
+      syncBaseIls().then(renderProFx);
+    };
   }
 
   syncBaseIls().then(renderProFx);
