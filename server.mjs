@@ -56,33 +56,7 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
     } catch {}
   }
 
-  // גיבוי 1: Stooq CSV המלא (/q/d/l/?s=...)
-  try {
-    const sqUrl = ["https://stooq", ".com/q/d/l/?s=", cleanSym.toLowerCase(), "&i=d"].join("");
-    const sr = await fetch(sqUrl, { headers: { "user-agent": ua } });
-    if (sr.ok) {
-      const csv = (await sr.text()).trim().split("\n");
-      if (csv.length > 2) {
-        const rows = csv.slice(1).map(l => l.split(",")).filter(c => c.length >= 5 && !isNaN(parseFloat(c[4])));
-        const recent = rows.slice(-60);
-        if (recent.length) {
-          const ts = recent.map(c => Math.floor(new Date(c[0]).getTime() / 1000));
-          const closes = recent.map(c => parseFloat(c[4]));
-          const opens = recent.map(c => parseFloat(c[1]));
-          const highs = recent.map(c => parseFloat(c[2]));
-          const lows = recent.map(c => parseFloat(c[3]));
-          const lastC = closes.at(-1), prevC = closes.length > 1 ? closes.at(-2) : lastC;
-          return {
-            meta: { regularMarketPrice: lastC, chartPreviousClose: prevC, regularMarketDayHigh: highs.at(-1), regularMarketDayLow: lows.at(-1) },
-            timestamp: ts,
-            indicators: { quote: [{ open: opens, high: highs, low: lows, close: closes }] }
-          };
-        }
-      }
-    }
-  } catch {}
-
-  // גיבוי 2: Google Finance עבור מניות בורסת תל אביב (TLV:LUMI)
+  // גיבוי Google Finance TLV עבור מניות ת"א
   if (/\.TA$/i.test(cleanSym)) {
     try {
       const base = cleanSym.replace(/\.TA$/i, "");
@@ -96,18 +70,15 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
           const px = parseFloat(mPx[1]);
           const prev = mPrev ? parseFloat(mPrev[1]) : px;
           const nowTs = Math.floor(Date.now() / 1000);
-          const ptsTs = [nowTs - 86400 * 3, nowTs - 86400 * 2, nowTs - 86400, nowTs];
-          const ptsC = [prev, (prev + px) / 2, prev, px];
           return {
             meta: { regularMarketPrice: px, chartPreviousClose: prev, regularMarketDayHigh: Math.max(px, prev), regularMarketDayLow: Math.min(px, prev) },
-            timestamp: ptsTs,
-            indicators: { quote: [{ open: ptsC, high: ptsC, low: ptsC, close: ptsC }] }
+            timestamp: [nowTs - 259200, nowTs - 172800, nowTs - 86400, nowTs],
+            indicators: { quote: [{ open: [prev, prev, px, px], high: [Math.max(px,prev), prev, px, px], low: [Math.min(px,prev), prev, px, px], close: [prev, (prev+px)/2, prev, px] }] }
           };
         }
       }
     } catch {}
   }
-
   return null;
 }
 
@@ -184,9 +155,12 @@ createServer(async (req, res) => {
         return send(200, JSON.stringify({symbol:sym, price:livePx, regPrice:regPx, prev:prevPx, high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
       }
       const res0 = await fetchSym(sym, rng, itv, "&includePrePost=true");
+      if (!res0) return send(200, JSON.stringify({symbol:sym, price:0, pts:[]}));
       const m = res0.meta, q = res0.indicators.quote[0];
-      const pts = (res0.timestamp||[]).map((t,i)=>({t,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})).filter(x=>typeof x.c==="number");
-      return send(200, JSON.stringify({symbol:sym, price:m.regularMarketPrice, regPrice:m.regularMarketPrice, prev:m.chartPreviousClose, high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
+      const isIL = /\.TA$/i.test(sym) && !/^TA(35|125|90)\.TA$/i.test(sym);
+      const fixNis = v => (isIL && v > 1000) ? Number((v/100).toFixed(2)) : v;
+      const pts = (res0.timestamp||[]).map((t,i)=>({t,o:fixNis(q.open[i]),h:fixNis(q.high[i]),l:fixNis(q.low[i]),c:fixNis(q.close[i])})).filter(x=>typeof x.c==="number" && x.c > 0);
+      return send(200, JSON.stringify({symbol:sym, price:fixNis(m.regularMarketPrice), regPrice:fixNis(m.regularMarketPrice), prev:fixNis(m.chartPreviousClose), high:m.regularMarketDayHigh, low:m.regularMarketDayLow, pts}));
     }
     if (u.pathname === "/api/extended") {
       const extraSyms = (u.searchParams.get("symbols")||"").split(",").filter(Boolean);
