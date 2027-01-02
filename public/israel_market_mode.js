@@ -106,3 +106,64 @@
     renderIL(m[t.id] || "watch");
   }, true);
 })();
+
+// סרגל 3 מדדי הדגל של בורסת תל אביב (ת"א 35, ת"א 125, ת"א 90) בראש המסך הישראלי
+(function () {
+  const IL_INDICES = [
+    { sym: "TA35.TA", label: "TA-35 • ת״א 35" },
+    { sym: "TA125.TA", label: "TA-125 • ת״א 125" },
+    { sym: "TA90.TA", label: "TA-90 • ת״א 90" }
+  ];
+
+  async function syncTelAvivIndexBar() {
+    const isIL = document.body.classList.contains("il-market-active");
+    let bar = document.getElementById("il-idx-bar");
+
+    if (!isIL) {
+      if (bar) bar.style.display = "none";
+      return;
+    }
+
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "il-idx-bar";
+      bar.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;position:relative;z-index:2;direction:rtl";
+      bar.innerHTML = IL_INDICES.map(idx => `
+        <div id="il-idx-${idx.sym.replace('.','_')}" onclick="window.openUnifiedProChart('${idx.sym}')" style="background:linear-gradient(180deg,rgba(16,38,84,0.95) 0%,rgba(8,19,44,0.98) 100%);border:1.5px solid rgba(125,211,252,0.45);border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.75),inset 0 1px 0 rgba(255,255,255,0.2)">
+          <div style="color:#7dd3fc;font-size:.66rem;font-weight:900;letter-spacing:.3px;margin-bottom:3px">${idx.label}</div>
+          <div class="il-idx-px" style="color:#ffffff;font-family:monospace;font-size:.92rem;font-weight:900;direction:ltr">--</div>
+          <div class="il-idx-chg" style="color:#94a3b8;font-family:monospace;font-size:.72rem;font-weight:900;margin-top:2px;direction:ltr">--</div>
+        </div>
+      `).join("");
+
+      const anchor = document.getElementById("idx-bar") || document.querySelector(".idx-row") || document.querySelector(".tabs");
+      if (anchor && anchor.parentNode) {
+        anchor.parentNode.insertBefore(bar, anchor);
+      }
+    }
+    bar.style.display = "grid";
+
+    if (bar.dataset.loading === "1" && Date.now() - Number(bar.dataset.at || 0) < 15000) return;
+    bar.dataset.loading = "1";
+    bar.dataset.at = String(Date.now());
+
+    for (const idx of IL_INDICES) {
+      try {
+        const r = await (await fetch("/api/live?symbol=" + encodeURIComponent(idx.sym) + "&range=1d&interval=5m")).json();
+        const px = Number(r.price) || 0;
+        const prev = Number(r.prev) || px;
+        const pct = prev ? ((px / prev - 1) * 100) : 0;
+        const up = pct >= 0;
+        const card = document.getElementById("il-idx-" + idx.sym.replace(".", "_"));
+        if (card && px > 0) {
+          card.querySelector(".il-idx-px").textContent = px.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const chgEl = card.querySelector(".il-idx-chg");
+          chgEl.textContent = (up ? "▲ +" : "▼ ") + pct.toFixed(2) + "%";
+          chgEl.style.color = up ? "#30d158" : "#ff453a";
+        }
+      } catch {}
+    }
+  }
+
+  setInterval(syncTelAvivIndexBar, 400);
+})();
