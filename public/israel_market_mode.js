@@ -62,7 +62,7 @@
       const s = item.sym, meta = item;
       try {
         const r = await (await fetch("/api/live?symbol=" + encodeURIComponent(s) + "&range=1d&interval=5m")).json();
-        const raw = Number(r.price) || 0, prev = Number(r.prev) || raw;
+        const ptsArr = Array.isArray(r.pts) ? r.pts : []; const raw = Number(r.price) || (ptsArr.length ? Number(ptsArr[ptsArr.length-1].c) : 0); const prev = Number(r.prev) || (ptsArr.length > 1 ? Number(ptsArr[0].c) : raw);
         return { sym: s, ...meta, nis: raw > 500 ? raw / 100 : raw, pct: prev ? ((raw / prev - 1) * 100) : 0 };
       } catch { return { sym: s, ...meta, nis: 0, pct: 0 }; }
     }));

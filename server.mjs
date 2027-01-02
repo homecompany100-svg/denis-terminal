@@ -14,8 +14,9 @@ let cache = { at: 0, data: null };
 async function fetchTrueLive247(sym) {
   const resDaily = await fetchSym(sym, "5d", "1d", "&includePrePost=true");
   const md = resDaily.meta;
-  const regPx = Number(md.regularMarketPrice) || 0;
-  const prevPx = Number(md.chartPreviousClose || md.previousClose) || regPx;
+  const dCloses = (resDaily.indicators?.quote?.[0]?.close || []).filter(v => typeof v === "number" && v > 0);
+  const regPx = Number(md.regularMarketPrice) || (dCloses.length ? dCloses[dCloses.length - 1] : 0);
+  const prevPx = (dCloses.length >= 2 ? dCloses[dCloses.length - 2] : 0) || Number(md.chartPreviousClose || md.previousClose) || regPx;
   let livePx = Number(md.overnightMarketPrice || md.postMarketPrice || md.preMarketPrice || regPx) || regPx;
 
   let pts = [];
