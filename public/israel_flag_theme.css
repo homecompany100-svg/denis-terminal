@@ -7,3 +7,12 @@ body.il-market-active .tabs .tab-btn.active {
   box-shadow: 0 0 28px rgba(56, 189, 248, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
   color: #ffffff !important;
 }
+
+/* Override all US flag active button styles with Israeli Blue & White Flag when in TASE mode */
+body.il-market-active .tabs .tab-btn:hover,
+body.il-market-active .tabs .tab-btn.active {
+  background: linear-gradient(180deg, #0038b8 0%, #0038b8 18%, #e2e8f0 19%, #1e3a8a 50%, #e2e8f0 81%, #0038b8 82%, #0038b8 100%) !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+  color: #ffffff !important;
+}
