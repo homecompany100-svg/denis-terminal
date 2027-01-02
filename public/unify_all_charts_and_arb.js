@@ -45,10 +45,11 @@
       const box = document.createElement("div");
       box.id = "universal-arb-box";
       box.style.cssText = "margin-top:12px;background:rgba(13,20,36,0.92);border:1px solid rgba(250,204,21,0.35);border-radius:14px;padding:12px;direction:rtl";
-      box.innerHTML = `<div style="color:#facc15;font-weight:900;font-size:.88rem;margin-bottom:8px">⚡ ארביטראז׳ בזמן אמת: ${s} מול מדדי השוק (SPY / QQQ / DIA)</div><div id="arb-fallback-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;font-family:monospace;font-size:.78rem;color:#cbd5e1">טוען נתוני השוואה...</div>`;
+      box.innerHTML = `<div style="color:#facc15;font-weight:900;font-size:.88rem;margin-bottom:8px">⚡ ארביטראז׳ בזמן אמת: ${s} מול מדדי השוק (${/\.TA$/i.test(s) ? "ת״א 35 / ת״א 125 / ת״א 90" : "SPY / QQQ / DIA"})</div><div id="arb-fallback-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;font-family:monospace;font-size:.78rem;color:#cbd5e1">טוען נתוני השוואה...</div>`;
       slot.appendChild(box);
       try {
-        const syms = [s, "SPY", "QQQ", "DIA"];
+        const isIL = /\.TA$/i.test(s);
+        const syms = isIL ? [s, "TA35.TA", "TA125.TA", "TA90.TA"] : [s, "SPY", "QQQ", "DIA"];
         const resAll = await Promise.all(syms.map(x => fetch("/api/live?symbol=" + encodeURIComponent(x) + "&range=1d&interval=5m").then(r => r.json())));
         const basePct = resAll[0]?.prev ? ((resAll[0].price / resAll[0].prev - 1) * 100) : 0;
         const grid = box.querySelector("#arb-fallback-grid");
