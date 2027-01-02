@@ -44,7 +44,7 @@
 
   function toggleIL() {
     isIL = !isIL;
-    const btn = document.getElementById("il-us-market-toggle"), p = document.getElementById("israel-tase-panel"), pill = document.getElementById("exact-header")?.children[1];
+    const btn = document.getElementById("il-us-market-toggle"), p = document.getElementById("israel-tase-panel"), pill = Array.from(document.querySelectorAll("#exact-header > div")).find(d => d.textContent.includes("TERMINAL") || d.textContent.includes("TEL AVIV"));
     document.body.classList.toggle("il-market-active", isIL);
     if (isIL) {
       if (pill) { if (!origPill) origPill = pill.innerHTML; pill.style.background = "linear-gradient(90deg,#0038b8,#1e3a8a,#0038b8)"; pill.style.borderColor = "#fff"; pill.innerHTML = `${FLAG} <span>TEL AVIV STOCK EXCHANGE (TASE)</span> ${FLAG}`; }
