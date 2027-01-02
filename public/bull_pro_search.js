@@ -20,7 +20,8 @@
   function addSymToActiveMarket(rawSym) {
     const sym = (rawSym || "").toUpperCase().trim();
     if (!sym) return;
-    const isILMarket = /\.TA$/i.test(sym) || document.body.classList.contains("il-market-active");
+    const isUSKnown = STOCKS.some(([s, , , mk]) => s === sym && mk === "US");
+    const isILMarket = !isUSKnown && (/\.TA$/i.test(sym) || document.body.classList.contains("il-market-active"));
 
     if (isILMarket) {
       const ilSym = sym.endsWith(".TA") ? sym : (sym + ".TA");

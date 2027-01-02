@@ -1,3 +1,4 @@
+const HE_TO_TASE = {"לאומי":"LUMI.TA","פועלים":"POLI.TA","דיסקונט":"DSCT.TA","מזרחי":"MZTF.TA","טבע":"TEVA.TA","אלביט":"ESLT.TA","נייס":"NICE.TA","אייסיקל":"ICL.TA","בזק":"BEZQ.TA","עזריאלי":"AZRG.TA","דלק":"DLEKG.TA","נובה":"NVMI.TA","קמטק":"CAMT.TA","תא 35":"TA35.TA","תא 125":"TA125.TA"};
 (function () {
   const IL_ALL = Object.entries(IL_META = {
     "TA35.TA": { name: "מדד ת״א 35", sec: "מדדים", div: 2.4 },
@@ -45,7 +46,7 @@
       </div>` : ""}
       <div id="il-rows" style="display:flex;flex-direction:column;gap:7px"></div>`;
     const addFn = () => {
-      let v = (document.getElementById("il-w-in")?.value || "").trim().toUpperCase();
+      let rawIn = (document.getElementById("il-w-in")?.value || "").trim(); let v = HE_TO_TASE[rawIn] || rawIn.toUpperCase();
       if (!v) return; if (!v.endsWith(".TA")) v += ".TA";
       const cur = getILList(); cur.unshift(v); saveILList(cur); renderIL(type);
     };
