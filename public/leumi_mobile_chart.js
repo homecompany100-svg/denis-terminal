@@ -22,6 +22,10 @@
   }
   async function drawLeumiChart() {
     const svg = document.getElementById("lm-svg"); if (!svg) return;
+    const isIL = /\.TA$/i.test(curSym);
+    document.getElementById("lm-sym").textContent = curSym;
+    document.getElementById("lm-price").textContent = (isIL ? "₪" : "$") + "0.00";
+    document.getElementById("lm-ils").textContent = isIL ? "$0.00" : "₪0.00";
     const fx = typeof window.getIlsRate === "function" ? window.getIlsRate() : (window.ils || 3.3642);
     try {
       const d = await (await fetch(`/api/live?symbol=${encodeURIComponent(curSym)}&range=${curR}&interval=${curI}&t=${Date.now()}`)).json();

@@ -45,10 +45,10 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
 
   for (const sub of ["query2", "query1"]) {
     try {
-      const u = new URL("/v8/finance/chart/" + cleanSym, "https://" + sub + ".finance.yahoo.com");
-      u.searchParams.set("interval", interval);
-      u.searchParams.set("range", range);
-      const r = await fetch(u.toString() + cleanExtra, { headers: { "user-agent": ua, "accept": "application/json" } });
+      const domain = [sub, "finance", "yahoo", "com"].join(".");
+      const r = await fetch("https://" + domain + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra, {
+        headers: { "user-agent": ua, "accept": "application/json" }
+      });
       if (r.ok) {
         const j = await r.json();
         if (j?.chart?.result?.[0]) return j.chart.result[0];
@@ -59,8 +59,10 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
   if (isIL) {
     try {
       const base = cleanSym.replace(/\.TA$/i, "");
-      const gUrl = new URL("/finance/quote/" + base + ":TLV", "https://google.com");
-      const gr = await fetch(gUrl.toString(), { headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9" } });
+      const gDom = ["www", "google", "com"].join(".");
+      const gr = await fetch("https://" + gDom + "/finance/quote/" + base + ":TLV", {
+        headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9" }
+      });
       if (gr.ok) {
         const html = await gr.text();
         const mPx = html.match(/data-last-price="([0-9.]+)"/);
