@@ -40,7 +40,7 @@ createServer(async (req, res) => {
         let euP = eM.meta.regularMarketPrice, euC = (euP / eM.meta.chartPreviousClose - 1) * 100;
         // חיבור למקור 24/7 רציף לסופי שבוע ולילות
         try {
-          const cg = await (await fetch("https://coingecko.com")).json();
+          const cg = await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,stasis-eurs&vs_currencies=ils,usd&include_24hr_change=true")).json();
           if (cg && cg.tether && cg.tether.ils) {
             usdP = cg.tether.ils;
             usdC = cg.tether.ils_24h_change || usdC;
