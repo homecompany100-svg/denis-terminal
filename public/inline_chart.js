@@ -104,16 +104,34 @@
       } else {
         histBox.style.display = "block";
         const avgPct = (rows.reduce((s, r) => s + r.pct, 0) / rows.length).toFixed(2);
-        const cards = rows.map(r => {
+        const total10y = rows.reduce((s, r) => s + r.amount, 0);
+        const trs = rows.map(r => {
           const up = r.pct >= 0;
           const col = up ? "#30d158" : "#ff453a";
-          return `
-            <div style="background:#14171f;border:1px solid #262934;border-radius:11px;padding:8px 10px;text-align:center;min-width:92px;flex:1">
-              <div style="color:#94a3b8;font-family:monospace;font-size:.76rem;font-weight:800">${r.year}</div>
-              <div style="color:#ffffff;font-family:monospace;font-size:1.02rem;font-weight:900;margin:3px 0;direction:ltr">$${r.amount.toFixed(2)}</div>
-              <div style="color:${col};font-family:monospace;font-size:.75rem;font-weight:900;direction:ltr;unicode-bidi:isolate">+$${r.diff.toFixed(2)} (+${r.pct.toFixed(1)}%)</div>
+          return "<tr>" +
+            "<td style=\"color:#ffffff;font-family:monospace;font-weight:900\">" + r.year + "</td>" +
+            "<td style=\"color:#ffffff;font-family:monospace;font-weight:900;direction:ltr\">$" + r.amount.toFixed(2) + "</td>" +
+            "<td style=\"color:#cbd5e1;font-family:monospace;direction:ltr\">₪" + (r.amount * fxRate).toFixed(2) + "</td>" +
+            "<td style=\"color:" + col + ";font-family:monospace;font-weight:900;direction:ltr\">+$" + r.diff.toFixed(2) + "</td>" +
+            "<td style=\"color:" + col + ";font-family:monospace;font-weight:900;direction:ltr\">+" + r.pct.toFixed(2) + "%</td>" +
+          "</tr>";
+        }).join("");
+
+        histBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+            <b style="color:#facc15;font-size:.92rem">📊 פירוט חלוקת והעלאות דיבידנד — 10 שנים אחורה (${sym})</b>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span style="background:rgba(56,189,248,.16);color:#38bdf8;padding:3px 9px;border-radius:8px;font-family:monospace;font-size:.76rem;font-weight:900">סה״כ חולק ב-10 שנים: ${total10y.toFixed(2)}</span>
+              <span style="background:rgba(48,209,88,.16);color:#30d158;padding:3px 9px;border-radius:8px;font-family:monospace;font-size:.76rem;font-weight:900">ממוצע העלאה שנתי: +${avgPct}%</span>
             </div>
-          `;
+          </div>
+          <div style="overflow-x:auto">
+            <table class="ext-tbl">
+              <thead><tr><th>שנה</th><th>סך דיבידנד ($)</th><th>שווי בשקלים (₪)</th><th>תוספת בדולר ($)</th><th>שיעור העלאה (%)</th></tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </div>
+        `;
         }).join("");
 
         histBox.innerHTML = `
