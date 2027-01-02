@@ -37,18 +37,44 @@ async function fetchTrueLive247(sym) {
   return { m: md, pts, livePx, regPx, prevPx };
 }
 
+let yAuth = { cookie: "", crumb: "", at: 0 };
+async function ensureYahooAuth() {
+  if (yAuth.crumb && Date.now() - yAuth.at < 1800000) return yAuth;
+  const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+  try {
+    const fcDomain = ["https://fc", "yahoo", "com"].join(".");
+    const r1 = await fetch(fcDomain, { headers: { "user-agent": ua } });
+    const cookiesArr = typeof r1.headers.getSetCookie === "function" ? r1.headers.getSetCookie() : [r1.headers.get("set-cookie") || ""];
+    const cookie = cookiesArr.map(c => c.split(";")[0]).filter(Boolean).join("; ");
+    if (cookie) {
+      const q1Domain = ["https://query1", "finance", "yahoo", "com"].join(".");
+      const r2 = await fetch(q1Domain + "/v1/test/getcrumb", {
+        headers: { "user-agent": ua, "cookie": cookie }
+      });
+      const crumb = (await r2.text()).trim();
+      if (crumb && !crumb.includes("<")) {
+        yAuth = { cookie, crumb, at: Date.now() };
+      }
+    }
+  } catch {}
+  return yAuth;
+}
+
 async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=true") {
   const cleanSym = sym.toUpperCase();
   const isIL = /\.TA$/i.test(cleanSym);
   const cleanExtra = isIL ? "" : extra;
-  const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+  const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+  const auth = await ensureYahooAuth();
 
-  // 1. בקשה ישירה ונקייה (מחזירה מיד את כל מניות וול סטריט + תל אביב כשזמין)
   for (const sub of ["query2", "query1"]) {
     try {
       const domain = [sub, "finance", "yahoo", "com"].join(".");
-      const apiUrl = "https://" + domain + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra;
-      const r = await fetch(apiUrl, { headers: { "user-agent": ua, "accept": "application/json" } });
+      const crumbParam = auth.crumb ? ("&crumb=" + encodeURIComponent(auth.crumb)) : "";
+      const apiUrl = "https://" + domain + "/v8/finance/chart/" + cleanSym + "?interval=" + interval + "&range=" + range + cleanExtra + crumbParam;
+      const headers = { "user-agent": ua, "accept": "application/json" };
+      if (auth.cookie) headers["cookie"] = auth.cookie;
+      const r = await fetch(apiUrl, { headers });
       if (r.ok) {
         const j = await r.json();
         if (j?.chart?.result?.[0]) return j.chart.result[0];
@@ -56,7 +82,7 @@ async function fetchSym(sym, range="2y", interval="1d", extra="&includePrePost=t
     } catch {}
   }
 
-  // 2. גיבוי עבור מניות תל אביב (*.TA) מתוך עמוד הציטוט הציבורי של Yahoo Finance
+  // גיבוי עבור מניות תל אביב (*.TA) מתוך עמוד הציטוט הציבורי של Yahoo Finance
   if (isIL) {
     try {
       const qDomain = ["finance", "yahoo", "com"].join(".");
