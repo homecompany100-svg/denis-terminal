@@ -1,9 +1,7 @@
 (function () {
   window._chartSeriesCache = window._chartSeriesCache || {};
 
-  // הסרת שכבות pad ישנות שעלולות לחסום
-  document.querySelectorAll(".touch-glass-pad").forEach(el => el.remove());
-
+  // 1. יירוט נתונים ושמירתם לפי סימול בלי לדרוס את המניה הפעילה עם מניות הארביטראז'
   const origFetch = window.fetch;
   window.fetch = async function (input, init) {
     const res = await origFetch.apply(this, arguments);
@@ -14,13 +12,21 @@
         if (data && data.symbol && Array.isArray(data.pts) && data.pts.length > 1) {
           const sym = data.symbol.toUpperCase();
           const uObj = new URL(url, location.origin);
-          window._curSym = sym;
           window._chartSeriesCache[sym] = { pts: data.pts, range: uObj.searchParams.get("range") || "1d" };
         }
       }
     } catch {}
     return res;
   };
+
+  function getActiveChartSymbol(svgId) {
+    if (svgId === "lm-svg") {
+      return (document.getElementById("lm-sym")?.textContent || "").trim().toUpperCase();
+    }
+    const titleTxt = document.getElementById("ic-title")?.textContent || document.getElementById("chart-sym")?.textContent || "";
+    const m = titleTxt.match(/\b([A-Z]{1,6}(?:\.TA)?)\b/);
+    return (m ? m[1] : (window._curSym || "NVDA")).toUpperCase();
+  }
 
   function fmtDate(ts, range) {
     if (!ts) return "";
@@ -36,7 +42,7 @@
       const svg = document.getElementById(id);
       if (!svg) continue;
       const r = svg.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0 && clientX >= r.left - 10 && clientX <= r.right + 10 && clientY >= r.top - 10 && clientY <= r.bottom + 10) {
+      if (r.width > 0 && r.height > 0 && clientX >= r.left - 12 && clientX <= r.right + 12 && clientY >= r.top - 12 && clientY <= r.bottom + 12) {
         return { svg, rect: r };
       }
     }
@@ -55,21 +61,23 @@
 
     const { svg, rect } = hit;
     const svgId = svg.id;
-    const sym = (svgId === "lm-svg" ? document.getElementById("lm-sym")?.textContent : (window._curSym || "NVDA")).trim().toUpperCase();
-    const entry = window._chartSeriesCache[sym] || Object.values(window._chartSeriesCache).at(-1);
-    const pts = entry && entry.pts ? entry.pts.slice(-75) : null;
-    if (!pts || pts.length < 2) return;
+    const sym = getActiveChartSymbol(svgId);
+    const entry = window._chartSeriesCache[sym];
+    if (!entry || !entry.pts || entry.pts.length < 2) return;
 
-    const ratio = Math.max(0, Math.min(1, (ptTouch.clientX - rect.left) / rect.width));
-    const idx = Math.round(ratio * (pts.length - 1));
-    const pt = pts[idx];
-    if (!pt) return;
-
-    const vb = (svg.getAttribute("viewBox") || "0 0 420 310").split(" ").map(Number);
-    const W = vb[2] || 420, H = vb[3] || 310;
+    const vb = (svg.getAttribute("viewBox") || "0 0 720 215").split(" ").map(Number);
+    const W = vb[2] || 720, H = vb[3] || 215;
     const isMob = svgId === "lm-svg";
     const padL = 12, padR = isMob ? 58 : 66, padT = 22, padB = 26;
     const plotW = W - padL - padR, plotH = H - padT - padB;
+
+    // התאמה מדויקת לאורך המערך שמשורטט בפועל על הגרף
+    const pts = entry.pts.slice(-75);
+    const svgX = ((ptTouch.clientX - rect.left) / rect.width) * W;
+    const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+    const idx = Math.round(ratio * (pts.length - 1));
+    const pt = pts[idx];
+    if (!pt) return;
 
     const vals = pts.map(p => p.c);
     const mn = Math.min(...vals), mx = Math.max(...vals) || mn + 1;
@@ -85,6 +93,10 @@
     const baseC = pts[0].c || pt.c;
     const pct = baseC ? ((pt.c / baseC - 1) * 100) : 0;
     const up = pct >= 0;
+
+    // הסתרת הסמן הישן כדי שלא יופיעו שני קווים
+    const oldCh = document.getElementById(svgId + "-ch");
+    if (oldCh) oldCh.style.display = "none";
 
     let topBar = svg.parentNode?.querySelector(".finger-date-banner");
     if (topBar) {
@@ -111,6 +123,8 @@
 
   window.addEventListener("touchstart", onChartInteract, { capture: true, passive: false });
   window.addEventListener("touchmove", onChartInteract, { capture: true, passive: false });
+  window.addEventListener("pointerdown", onChartInteract, { capture: true, passive: false });
+  window.addEventListener("pointermove", onChartInteract, { capture: true, passive: false });
   window.addEventListener("mousemove", onChartInteract, { capture: true });
 
   setInterval(() => {
