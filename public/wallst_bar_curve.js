@@ -1,8 +1,9 @@
 (function () {
-  function buildSpark(pts, isUp) {
+  function buildSpark(pts, prevClose, isUp) {
     if (!pts || pts.length < 2) return "";
     const vals = pts.map(p => p.c);
-    const mn = Math.min(...vals), mx = Math.max(...vals) || mn + 1;
+    const allVals = prevClose ? [...vals, prevClose] : vals;
+    const mn = Math.min(...allVals), mx = Math.max(...allVals) || mn + 1;
     const toX = i => (i / (vals.length - 1)) * 74;
     const toY = v => 19 - ((v - mn) / (mx - mn)) * 15 - 2;
 
@@ -16,8 +17,10 @@
     }
 
     const col = isUp ? "#30d158" : "#ff453a";
+    const refY = prevClose ? toY(prevClose).toFixed(1) : "10";
     return `<svg viewBox="0 0 74 21" style="width:72px;height:19px;overflow:visible;display:block">
       <defs><linearGradient id="wsBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.42"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" y1="${refY}" x2="74" y2="${refY}" stroke="rgba(148,163,184,0.35)" stroke-width="1" stroke-dasharray="2,2"/>
       <path d="${d} L 74,21 L 0,21 Z" fill="url(#wsBarGrad)"/>
       <path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${col})"/>
     </svg>`;
@@ -42,7 +45,7 @@
       }
       if (!res || !res.pts || res.pts.length < 3) return;
 
-      const pts = res.pts.slice(-30);
+      const pts = res.pts;
       const lastPrice = Number(res.price) || pts.at(-1).c;
       const prevClose = Number(res.prev) || pts[0].c;
       const pct = prevClose ? ((lastPrice / prevClose) - 1) * 100 : 0;
@@ -54,7 +57,7 @@
 
       slot.innerHTML = `
         <span style="background:${bg};color:${col};padding:1px 6px;border-radius:6px;font-family:monospace;font-size:.7rem;font-weight:900;direction:ltr;unicode-bidi:isolate">S&P 500 ${arrow}${pct.toFixed(2)}%</span>
-        ${buildSpark(pts, isUp)}
+        ${buildSpark(pts, prevClose, isUp)}
       `;
     } catch {}
   }
