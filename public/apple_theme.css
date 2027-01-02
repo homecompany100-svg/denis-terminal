@@ -44,3 +44,5 @@ html, body { background: #000000 !important; color: #ffffff !important; font-fam
 
 #cards { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important; gap: 8px !important; width: 100% !important; }
 #cards .card { width: 100% !important; min-width: 0 !important; margin: 0 !important; box-sizing: border-box !important; }
+
+@media (min-width: 768px) { .tabs { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 8px !important; width: 100% !important; box-sizing: border-box !important; } .tabs .tab-btn { width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 10px 8px !important; font-size: 0.84rem !important; text-align: center !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; } }
