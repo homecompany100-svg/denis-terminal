@@ -116,3 +116,24 @@ header#exact-header > div:first-child {
   border-color: #fde047 !important;
   box-shadow: 0 0 12px rgba(250, 204, 21, 0.5) !important;
 }
+
+/* Full USA Flag Stars & Stripes Header & Logo Card */
+header#exact-header {
+  background:
+    radial-gradient(2px 2px at 88% 14%, #ffffff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 78% 22%, #ffffff 50%, transparent 100%),
+    radial-gradient(2px 2px at 92% 30%, #ffffff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 38%, #ffffff 50%, transparent 100%),
+    radial-gradient(2px 2px at 72% 16%, #ffffff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 66% 32%, #ffffff 50%, transparent 100%),
+    repeating-linear-gradient(
+      -15deg,
+      rgba(220, 38, 38, 0.22) 0px,
+      rgba(220, 38, 38, 0.22) 12px,
+      rgba(255, 255, 255, 0.06) 12px,
+      rgba(255, 255, 255, 0.06) 24px
+    ),
+    linear-gradient(125deg, #1d4ed8 0%, #1e3a8a 42%, #172554 62%, #7f1d1d 100%) !important;
+  border: 2px solid #fde047 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 36px rgba(250, 204, 21, 0.35), inset 0 1.5px 1px rgba(255, 255, 255, 0.35) !important;
+}
